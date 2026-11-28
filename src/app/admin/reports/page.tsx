@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-context";
 import { formatDay, fuelLabels, heardFromLabels, inquiryStatusLabels, lostReasonLabels } from "@/lib/format";
-import type { CarFactCount, FuelType, Funnel, HeardFrom, InquiryReport, InquiryStatus, LostReason } from "@/lib/types";
+import type { CarFactCount, Funnel, HeardFrom, InquiryReport, InquiryStatus, LostReason } from "@/lib/types";
 
 /** yyyy-MM-dd of a local day. */
 function isoDay(d: Date): string {
@@ -174,12 +174,6 @@ export default function AdminReportsPage() {
             </div>
             <div className="grid gap-6 lg:grid-cols-2">
               <CarTable rows={report.byCarMakeModelYear} />
-              <FactTable
-                title="По гориво"
-                rows={report.byCarFuel}
-                label={(c) => (c.key ? (fuelLabels[c.key as FuelType] ?? c.key) : null)}
-                none="Не е известно"
-              />
               <Bars
                 title="Двигател на колите от запитванията (до 50)"
                 wide
@@ -309,52 +303,6 @@ function CarTable({ rows }: { rows: CarFactCount[] }) {
             </tbody>
           </table>
         </div>
-      )}
-    </section>
-  );
-}
-
-/** Inquiries about a car and from the general form side by side, the most first. */
-function FactTable({
-  title,
-  rows,
-  label,
-  none,
-}: {
-  title: string;
-  rows: CarFactCount[];
-  label: (c: CarFactCount) => string | null;
-  none: string;
-}) {
-  return (
-    <section className="rounded-2xl border border-line bg-card p-4">
-      <h2 className="mb-3 text-sm font-bold">{title}</h2>
-      {rows.length === 0 ? (
-        <p className="text-sm text-muted">Няма данни.</p>
-      ) : (
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-xs text-muted">
-              <th className="pb-2 font-semibold"></th>
-              <th className="pb-2 text-right font-semibold">За кола</th>
-              <th className="pb-2 text-right font-semibold">Търсене</th>
-              <th className="pb-2 text-right font-semibold">Общо</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((c, i) => {
-              const name = label(c);
-              return (
-                <tr key={`${name ?? ""}-${i}`} className="border-t border-line">
-                  <td className={`py-1.5 pr-3 ${name ? "font-semibold" : "text-muted"}`}>{name || none}</td>
-                  <td className="py-1.5 text-right tabular-nums">{c.cars}</td>
-                  <td className="py-1.5 text-right tabular-nums">{c.searches}</td>
-                  <td className="py-1.5 text-right font-semibold tabular-nums">{c.cars + c.searches}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
       )}
     </section>
   );

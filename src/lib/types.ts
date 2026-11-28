@@ -460,8 +460,6 @@ export interface InquiryReport {
    * (up to 100); key = the year (a car's, or the general form's "from" year)
    */
   byCarMakeModelYear: CarFactCount[];
-  /** key = FuelType name or null (the general form has no fuel) */
-  byCarFuel: CarFactCount[];
   /** the inquiries about a car per fuel and engine size (cc rounded to 100) */
   byCarEngine: EngineCount[];
 }
