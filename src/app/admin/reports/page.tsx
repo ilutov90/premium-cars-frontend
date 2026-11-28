@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-context";
 import { formatDay, fuelLabels, heardFromLabels, inquiryStatusLabels, lostReasonLabels } from "@/lib/format";
-import type { CarFactCount, FuelType, Funnel, HeardFrom, InquiryReport, InquiryStatus, LostReason } from "@/lib/types";
+import type { CarFactCount, Funnel, HeardFrom, InquiryReport, InquiryStatus, LostReason } from "@/lib/types";
 
 /** yyyy-MM-dd of a local day. */
 function isoDay(d: Date): string {
@@ -173,25 +173,7 @@ export default function AdminReportsPage() {
               </a>
             </div>
             <div className="grid gap-6 lg:grid-cols-2">
-              <FactTable
-                title="По марка (до 50)"
-                rows={report.byCarMake}
-                label={(c) => c.make}
-                none="Без марка"
-              />
-              <FactTable
-                title="По модел (до 50)"
-                rows={report.byCarModel}
-                label={(c) => [c.make, c.model].filter(Boolean).join(" ")}
-                none="Без марка"
-              />
-              <FactTable title="По година (при търсене: „от“ година)" rows={report.byCarYear} label={(c) => c.key} none="Без година" />
-              <FactTable
-                title="По гориво"
-                rows={report.byCarFuel}
-                label={(c) => (c.key ? (fuelLabels[c.key as FuelType] ?? c.key) : null)}
-                none="Не е известно"
-              />
+              <CarTable rows={report.byCarMakeModelYear} />
               <Bars
                 title="Двигател на колите от запитванията (до 50)"
                 wide
@@ -286,47 +268,41 @@ function FunnelTable({
   );
 }
 
-/** Inquiries about a car and from the general form side by side, the most first. */
-function FactTable({
-  title,
-  rows,
-  label,
-  none,
-}: {
-  title: string;
-  rows: CarFactCount[];
-  label: (c: CarFactCount) => string | null;
-  none: string;
-}) {
+/** Make, model and year in their own columns, one row per combination, the most first. */
+function CarTable({ rows }: { rows: CarFactCount[] }) {
+  const cell = (v: string | null) => (v ? v : <span className="text-muted">—</span>);
   return (
-    <section className="rounded-2xl border border-line bg-card p-4">
-      <h2 className="mb-3 text-sm font-bold">{title}</h2>
+    <section className="rounded-2xl border border-line bg-card p-4 lg:col-span-2">
+      <h2 className="mb-3 text-sm font-bold">Марка / модел / година (до 100; при търсене годината е „от“ година)</h2>
       {rows.length === 0 ? (
         <p className="text-sm text-muted">Няма данни.</p>
       ) : (
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-xs text-muted">
-              <th className="pb-2 font-semibold"></th>
-              <th className="pb-2 text-right font-semibold">За кола</th>
-              <th className="pb-2 text-right font-semibold">Търсене</th>
-              <th className="pb-2 text-right font-semibold">Общо</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((c, i) => {
-              const name = label(c);
-              return (
-                <tr key={`${name ?? ""}-${i}`} className="border-t border-line">
-                  <td className={`py-1.5 pr-3 ${name ? "font-semibold" : "text-muted"}`}>{name || none}</td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs text-muted">
+                <th className="pb-2 pr-3 font-semibold">Марка</th>
+                <th className="pb-2 pr-3 font-semibold">Модел</th>
+                <th className="pb-2 pr-3 font-semibold">Година</th>
+                <th className="pb-2 text-right font-semibold">За кола</th>
+                <th className="pb-2 text-right font-semibold">Търсене</th>
+                <th className="pb-2 text-right font-semibold">Общо</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((c, i) => (
+                <tr key={`${c.make ?? ""}-${c.model ?? ""}-${c.key ?? ""}-${i}`} className="border-t border-line">
+                  <td className="py-1.5 pr-3 font-semibold">{cell(c.make)}</td>
+                  <td className="py-1.5 pr-3">{cell(c.model)}</td>
+                  <td className="py-1.5 pr-3 tabular-nums">{cell(c.key)}</td>
                   <td className="py-1.5 text-right tabular-nums">{c.cars}</td>
                   <td className="py-1.5 text-right tabular-nums">{c.searches}</td>
                   <td className="py-1.5 text-right font-semibold tabular-nums">{c.cars + c.searches}</td>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

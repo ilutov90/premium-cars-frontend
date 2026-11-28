@@ -455,13 +455,11 @@ export interface InquiryReport {
   funnelByHeardFrom: Funnel[];
   /** key = LostReason name or null */
   lostReasons: ReportCount[];
-  /** what the inquiries asked about (backend InquiryCarFacts): per make, the most first */
-  byCarMake: CarFactCount[];
-  byCarModel: CarFactCount[];
-  /** key = the year (a car's, or the general form's "from" year), newest first */
-  byCarYear: CarFactCount[];
-  /** key = FuelType name or null (the general form has no fuel) */
-  byCarFuel: CarFactCount[];
+  /**
+   * what the inquiries asked about (backend InquiryCarFacts): per make, model and year together, the most first
+   * (up to 100); key = the year (a car's, or the general form's "from" year)
+   */
+  byCarMakeModelYear: CarFactCount[];
   /** the inquiries about a car per fuel and engine size (cc rounded to 100) */
   byCarEngine: EngineCount[];
 }
