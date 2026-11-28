@@ -73,6 +73,7 @@ export function InquiryForm({
           name: form.get("name") || null,
           phone: form.get("phone"),
           message: general ? wanted(form) : form.get("message"),
+          wanted: general ? wantedCar(form) : null,
           website: form.get("website"), // honeypot
           privacyAccepted: form.get("privacy") === "on",
           heardFrom: form.get("heardFrom") || null,
@@ -251,6 +252,13 @@ export function InquiryForm({
       {viber}
     </form>
   );
+}
+
+/** The short form's choices as they are, for the inquiry statistics. */
+function wantedCar(form: FormData): { make: string | null; model: string | null; year: number | null } {
+  const text = (key: string) => String(form.get(key) ?? "").trim() || null;
+  const year = Number(text("year"));
+  return { make: text("make"), model: text("model"), year: Number.isInteger(year) && year > 0 ? year : null };
 }
 
 /** "Търся: Kia Sportage, от 2021 г." from the short form's choices. */

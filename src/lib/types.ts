@@ -455,6 +455,30 @@ export interface InquiryReport {
   funnelByHeardFrom: Funnel[];
   /** key = LostReason name or null */
   lostReasons: ReportCount[];
+  /** what the inquiries asked about (backend InquiryCarFacts): per make, the most first */
+  byCarMake: CarFactCount[];
+  byCarModel: CarFactCount[];
+  /** key = the year (a car's, or the general form's "from" year), newest first */
+  byCarYear: CarFactCount[];
+  /** key = FuelType name or null (the general form has no fuel) */
+  byCarFuel: CarFactCount[];
+  /** the inquiries about a car per fuel and engine size (cc rounded to 100) */
+  byCarEngine: EngineCount[];
+}
+
+/** cars = inquiries about a car on the site, searches = the general form; null names = not known. */
+export interface CarFactCount {
+  make: string | null;
+  model: string | null;
+  key: string | null;
+  cars: number;
+  searches: number;
+}
+
+export interface EngineCount {
+  fuel: FuelType | null;
+  engineCc: number | null;
+  count: number;
 }
 
 /** How far one channel's inquiries got (backend InquiryDtos.Funnel). */
