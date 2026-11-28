@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-context";
-import { formatDay, heardFromLabels, inquiryStatusLabels, lostReasonLabels } from "@/lib/format";
-import type { Funnel, HeardFrom, InquiryReport, InquiryStatus, LostReason } from "@/lib/types";
+import { formatDay, fuelLabels, heardFromLabels, inquiryStatusLabels, lostReasonLabels } from "@/lib/format";
+import type { CarFactCount, FuelType, Funnel, HeardFrom, InquiryReport, InquiryStatus, LostReason } from "@/lib/types";
 
 /** yyyy-MM-dd of a local day. */
 function isoDay(d: Date): string {
@@ -156,6 +156,60 @@ export default function AdminReportsPage() {
           )}
 
           <section className="mt-8">
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-extrabold">Какво търсят клиентите</h2>
+                <p className="mt-1 max-w-2xl text-sm text-muted">
+                  „За кола“ са запитванията за конкретна кола от сайта (марка, модел, година, гориво и двигател на
+                  колата); „Търсене“ са от общата форма (каквото е избрал клиентът, без гориво).
+                </p>
+              </div>
+              <a
+                href={`/api/admin/reports/inquiries/cars.csv?from=${range.from}&to=${range.to}`}
+                download
+                className="btn-ghost text-sm"
+              >
+                Изтегли CSV
+              </a>
+            </div>
+            <div className="grid gap-6 lg:grid-cols-2">
+              <FactTable
+                title="По марка (до 50)"
+                rows={report.byCarMake}
+                label={(c) => c.make}
+                none="Без марка"
+              />
+              <FactTable
+                title="По модел (до 50)"
+                rows={report.byCarModel}
+                label={(c) => [c.make, c.model].filter(Boolean).join(" ")}
+                none="Без марка"
+              />
+              <FactTable title="По година (при търсене: „от“ година)" rows={report.byCarYear} label={(c) => c.key} none="Без година" />
+              <FactTable
+                title="По гориво"
+                rows={report.byCarFuel}
+                label={(c) => (c.key ? (fuelLabels[c.key as FuelType] ?? c.key) : null)}
+                none="Не е известно"
+              />
+              <Bars
+                title="Двигател на колите от запитванията (до 50)"
+                wide
+                rows={report.byCarEngine.map((e) => ({
+                  label: [
+                    e.fuel ? fuelLabels[e.fuel] : "Неизвестно гориво",
+                    e.engineCc ? `${(e.engineCc / 1000).toFixed(1)} л` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(", "),
+                  count: e.count,
+                  muted: !e.fuel,
+                }))}
+              />
+            </div>
+          </section>
+
+          <section className="mt-8">
             <h2 className="mb-3 text-lg font-extrabold">От запитване до продажба</h2>
             <div className="space-y-4">
               <FunnelTable title="По линк (utm_source)" rows={report.funnelBySource} none="Без проследен линк" />
@@ -225,6 +279,52 @@ function FunnelTable({
                 </td>
               </tr>
             ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}
+
+/** Inquiries about a car and from the general form side by side, the most first. */
+function FactTable({
+  title,
+  rows,
+  label,
+  none,
+}: {
+  title: string;
+  rows: CarFactCount[];
+  label: (c: CarFactCount) => string | null;
+  none: string;
+}) {
+  return (
+    <section className="rounded-2xl border border-line bg-card p-4">
+      <h2 className="mb-3 text-sm font-bold">{title}</h2>
+      {rows.length === 0 ? (
+        <p className="text-sm text-muted">Няма данни.</p>
+      ) : (
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-xs text-muted">
+              <th className="pb-2 font-semibold"></th>
+              <th className="pb-2 text-right font-semibold">За кола</th>
+              <th className="pb-2 text-right font-semibold">Търсене</th>
+              <th className="pb-2 text-right font-semibold">Общо</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((c, i) => {
+              const name = label(c);
+              return (
+                <tr key={`${name ?? ""}-${i}`} className="border-t border-line">
+                  <td className={`py-1.5 pr-3 ${name ? "font-semibold" : "text-muted"}`}>{name || none}</td>
+                  <td className="py-1.5 text-right tabular-nums">{c.cars}</td>
+                  <td className="py-1.5 text-right tabular-nums">{c.searches}</td>
+                  <td className="py-1.5 text-right font-semibold tabular-nums">{c.cars + c.searches}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       )}
