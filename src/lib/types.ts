@@ -898,6 +898,8 @@ export interface AutoImportSourceView {
   queue: Record<string, number>;
   /** the site refused the server (HTTP 403/429): its queue waits until then; null when not paused */
   pausedUntil: string | null;
+  /** this server imports the site (backend app.auto-import.sources); false = another server (e.g. a laptop) does */
+  runsHere: boolean;
 }
 
 export interface AutoImportBrandPass {

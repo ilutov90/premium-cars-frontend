@@ -513,6 +513,12 @@ function SourceCard({
           </button>
         )}
       </p>
+      {view.runsHere === false && (
+        <p className="mt-2 rounded-xl bg-warn/10 p-3 text-sm text-warn">
+          {sourceNames[view.source]} се импортира от друг сървър (например от лаптопа срещу същата база): пускане, преглед
+          и опашката му вървят там. Настройките и отчетите са общи.
+        </p>
+      )}
       {view.pausedUntil && (
         <p className="mt-2 rounded-xl bg-warn/10 p-3 text-sm text-warn">
           {sourceNames[view.source]} отказва заявките на сървъра (HTTP 403, защита от ботове): опашката е на пауза до{" "}
