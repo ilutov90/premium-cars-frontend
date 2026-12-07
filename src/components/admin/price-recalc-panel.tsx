@@ -208,6 +208,8 @@ function RunReport({ run }: { run: PriceRecalcRun }) {
   const { adminFetch } = useAdmin();
   const [kind, setKind] = useState<"" | "CHANGED" | "FAILED" | "FIXED">("CHANGED");
   const [onlyPosted, setOnlyPosted] = useState(false);
+  const [carQuery, setCarQuery] = useState("");
+  const [carId, setCarId] = useState("");
   const [page, setPage] = useState(0);
   const [items, setItems] = useState<PageResponse<PriceRecalcItem> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -215,6 +217,7 @@ function RunReport({ run }: { run: PriceRecalcRun }) {
   useEffect(() => {
     const p = new URLSearchParams({ page: String(page), size: "50", posted: String(onlyPosted) });
     if (kind) p.set("kind", kind);
+    if (carId) p.set("carId", carId);
     let cancelled = false;
     adminFetch<PageResponse<PriceRecalcItem>>(`/api/admin/pricing-profiles/recalculations/${run.id}/items?${p}`)
       .then((r) => !cancelled && setItems(r))
@@ -222,7 +225,7 @@ function RunReport({ run }: { run: PriceRecalcRun }) {
     return () => {
       cancelled = true;
     };
-  }, [adminFetch, run.id, run.processed, kind, onlyPosted, page]);
+  }, [adminFetch, run.id, run.processed, kind, onlyPosted, carId, page]);
 
   return (
     <div className="border-t border-line p-3">
@@ -252,6 +255,33 @@ function RunReport({ run }: { run: PriceRecalcRun }) {
           />
           Само публикуваните (за обновяване)
         </label>
+        <form
+          className="flex items-center gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            // "Обява № 123" or "123": the number is the car's id
+            setCarId(carQuery.match(/\d+/)?.[0] ?? "");
+            setPage(0);
+          }}
+        >
+          <input
+            type="search"
+            value={carQuery}
+            onChange={(e) => {
+              setCarQuery(e.target.value);
+              if (!e.target.value) {
+                setCarId("");
+                setPage(0);
+              }
+            }}
+            placeholder="Обява №"
+            aria-label="Обява №"
+            className="field w-32 py-1.5!"
+          />
+          <button type="submit" className="btn-ghost py-1.5!">
+            Търси
+          </button>
+        </form>
         {items && <span className="text-muted">{items.totalItems} коли</span>}
       </div>
       {kind === "FIXED" && (
