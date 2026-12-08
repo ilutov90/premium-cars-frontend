@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-context";
 import { Pager } from "@/components/admin/pager";
 import { PostedChips } from "@/components/admin/posted-chips";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDuration, formatRunEnd } from "@/lib/format";
 import type {
   AutoImportBrand,
   AutoImportCatalogCheck,
@@ -1252,7 +1252,12 @@ function RunRow({ run, open, onToggle }: { run: AutoImportRun; open: boolean; on
   return (
     <>
       <tr className="cursor-pointer border-t border-line hover:bg-paper" onClick={onToggle}>
-        <td className="p-3 whitespace-nowrap">{formatDate(run.startedAt)}</td>
+        <td className="p-3 whitespace-nowrap">
+          {formatDate(run.startedAt)}
+          {run.finishedAt && (
+            <span className="block text-xs text-muted">до {formatRunEnd(run.startedAt, run.finishedAt)}</span>
+          )}
+        </td>
         <td className="p-3">{run.source}</td>
         <td className="p-3">{run.dryRun ? "Пробно" : "Истинско"}</td>
         <td className={`p-3 font-semibold ${tone}`}>{runStatusLabels[run.status] ?? run.status}</td>
@@ -1284,7 +1289,11 @@ function RunRow({ run, open, onToggle }: { run: AutoImportRun; open: boolean; on
                 </tbody>
               </table>
             )}
-            {run.finishedAt && <p className="mt-2 text-muted">Край: {formatDate(run.finishedAt)}</p>}
+            {run.finishedAt && (
+              <p className="mt-2 text-muted">
+                Край: {formatDate(run.finishedAt)} · продължи {formatDuration(run.startedAt, run.finishedAt)}
+              </p>
+            )}
             {!run.dryRun && run.goneCount + run.manualGone > 0 && <RemovedCars runId={run.id} />}
           </td>
         </tr>

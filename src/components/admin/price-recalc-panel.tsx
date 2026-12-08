@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-context";
 import { PostedChips } from "@/components/admin/posted-chips";
-import { formatDate, formatEur, sourceLabels, statusLabels } from "@/lib/format";
+import { formatDate, formatEur, formatRunEnd, sourceLabels, statusLabels } from "@/lib/format";
 import type { CarSource, PageResponse, PriceRecalcItem, PriceRecalcRun } from "@/lib/types";
 
 // Per source site: a site's cars imported by hand and automatically alike. Cars without a site (entered by hand
@@ -176,7 +176,9 @@ function RunRow({
     <div className="rounded-xl bg-paper ring-1 ring-line">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3 text-sm">
         <button type="button" onClick={onToggle} className="font-semibold hover:underline">
-          {open ? "▾" : "▸"} {formatDate(run.startedAt)} · {scopeLabel(run.scope)} · {modeLabels[run.mode]}
+          {open ? "▾" : "▸"} {formatDate(run.startedAt)}
+          {run.finishedAt && ` – ${formatRunEnd(run.startedAt, run.finishedAt)}`} · {scopeLabel(run.scope)} ·{" "}
+          {modeLabels[run.mode]}
         </button>
         {run.status === "RUNNING" ? (
           <span className="font-semibold text-accent">

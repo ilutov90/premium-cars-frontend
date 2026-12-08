@@ -223,6 +223,28 @@ export function formatDate(iso: string): string {
   return new Date(iso).toLocaleString("bg-BG", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Sofia" });
 }
 
+function sofiaDay(iso: string): string {
+  return new Date(iso).toLocaleDateString("bg-BG", { timeZone: "Europe/Sofia" });
+}
+
+/** How long a run took: "2 ч 15 мин", "45 мин", "под 1 мин". */
+export function formatDuration(startIso: string, endIso: string): string {
+  const minutes = Math.floor(Math.max(0, new Date(endIso).getTime() - new Date(startIso).getTime()) / 60000);
+  if (minutes < 1) return "под 1 мин";
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h > 0 ? `${h} ч${m > 0 ? ` ${m} мин` : ""}` : `${m} мин`;
+}
+
+/** A run's end with its duration: "18:52 (4 ч 15 мин)", with the date when it ended on another day. */
+export function formatRunEnd(startIso: string, endIso: string): string {
+  const end =
+    sofiaDay(startIso) === sofiaDay(endIso)
+      ? new Date(endIso).toLocaleTimeString("bg-BG", { timeStyle: "short", timeZone: "Europe/Sofia" })
+      : formatDate(endIso);
+  return `${end} (${formatDuration(startIso, endIso)})`;
+}
+
 const skippedNetworks: Record<string, string> = { FACEBOOK: "Facebook", INSTAGRAM: "Instagram", VIBER: "Viber" };
 const skippedError = /^Skipped: already posted to (FACEBOOK|INSTAGRAM|VIBER) on (\S+) after this was scheduled$/;
 
