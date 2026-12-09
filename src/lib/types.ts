@@ -271,7 +271,18 @@ export interface PricingProfile {
   markupLow: number;
   markupHigh: number;
   markupThreshold: number;
+  /** added to the sea freight of the cars of extraSeaModels (autowini) */
+  extraSeaFreight: number;
+  extraSeaModels: ExtraSeaModel[];
   updatedAt: string;
+}
+
+/** A make (model null = all its models) or one model whose cars pay the formula's extra sea freight. */
+export interface ExtraSeaModel {
+  /** the source menu's make code, for the admin panel */
+  brandCode: string | null;
+  make: string;
+  model: string | null;
 }
 
 /** A row of a duty and VAT table: dutyVat for a FOB up to fobUpTo (inclusive); fobUpTo null = above all rows. */
@@ -339,6 +350,8 @@ export interface PriceBreakdown {
   /** duty and VAT came from the formula's table, and its row ("FOB up to"; null = above all rows) */
   dutyVatTable?: boolean | null;
   dutyVatFobUpToEur?: number | null;
+  /** the extra sea freight of the car's make / model, already in seaFreightEur (null = none) */
+  extraSeaFreightEur?: number | null;
   /** the step of 31.10.2026 (autowini, until recalculated): stepBaseEur + stepPct % of the FOB above stepFromEur */
   stepEur?: number | null;
   stepBaseEur?: number | null;

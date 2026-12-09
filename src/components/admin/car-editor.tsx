@@ -422,7 +422,13 @@ function PriceSummary({ car, busy, onRecalculate }: { car: AdminCar; busy: boole
                 [`Разходи над прага (× ${formatNumber(p.steps ?? 0)})`, p.stepCostsEur ?? null],
               ] as [string, number | null][])
             : ([
-                ["Морски транспорт", p.seaFreightEur ?? null],
+                [
+                  "Морски транспорт",
+                  p.seaFreightEur != null ? p.seaFreightEur - (p.extraSeaFreightEur ?? 0) : null,
+                ],
+                ...(p.extraSeaFreightEur
+                  ? ([["Допълнителен морски транспорт (за този модел)", p.extraSeaFreightEur]] as [string, number | null][])
+                  : []),
                 ["Сухопътен транспорт", p.landTransportEur ?? null],
                 ["Комисионна", p.commissionEur ?? null],
                 ...(p.dutyVatTable
