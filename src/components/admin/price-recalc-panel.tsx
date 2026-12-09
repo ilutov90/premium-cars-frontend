@@ -34,7 +34,7 @@ function scopeLabel(scope: string) {
  * "Преизчисляване на цените": only by hand, per site or all, from the kept FOB or read again from each listing;
  * the reports of the past recalculations with the cars whose price changed and where they were posted.
  */
-export function PriceRecalcPanel() {
+export function PriceRecalcPanel({ reloadKey = 0 }: { reloadKey?: number }) {
   const { adminFetch } = useAdmin();
   const [scope, setScope] = useState<CarSource | "">("");
   const [runs, setRuns] = useState<PriceRecalcRun[] | null>(null);
@@ -52,7 +52,7 @@ export function PriceRecalcPanel() {
 
   useEffect(() => {
     load();
-  }, [load]);
+  }, [load, reloadKey]);
 
   const running = runs?.some((r) => r.status === "RUNNING") ?? false;
   useEffect(() => {

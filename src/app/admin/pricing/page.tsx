@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-context";
 import { PriceRecalcPanel } from "@/components/admin/price-recalc-panel";
 import { formatDate, formatEur, priceProfileLabels } from "@/lib/format";
-import type { DutyBracket, ExchangeRates, PricingProfile } from "@/lib/types";
+import type { AutoImportCatalogEntry, DutyBracket, ExchangeRates, ExtraSeaModel, PricingProfile } from "@/lib/types";
 
 /** The table's row for a FOB, as the backend PriceCalculator.bracket: the next row up, else the open row. */
 function bracket(fob: number, rows: DutyBracket[]): DutyBracket | null {
@@ -15,6 +15,7 @@ function bracket(fob: number, rows: DutyBracket[]): DutyBracket | null {
 
 /** Same formula as the backend PriceCalculator; used only for the live example. */
 function priceParts(fob: number, p: Omit<PricingProfile, "id" | "updatedAt">) {
+  // the example is a car without the extra sea freight
   const row = bracket(fob, p.dutyBrackets);
   const dutyVat = row ? row.dutyVat : Math.round((fob + p.seaFreight) * p.dutyVatPct) / 100;
   const markup = fob <= p.markupThreshold ? p.markupLow : p.markupHigh;
@@ -26,6 +27,7 @@ export default function AdminPricingPage() {
   const { adminFetch } = useAdmin();
   const [profiles, setProfiles] = useState<PricingProfile[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [recalcStarted, setRecalcStarted] = useState(0);
 
   useEffect(() => {
     adminFetch<PricingProfile[]>("/api/admin/pricing-profiles")
@@ -43,7 +45,8 @@ export default function AdminPricingPage() {
         според FOB (до прага включително едната, над него другата). Пример за autowini, FOB 15 700 €: 15 700 + 1200 +
         1600 + 500 + мито и ДДС 2680 (редът до 16 000) + надценка 1000 = 22 680 €. Тази цена се показва в сайта и в постовете. Промяна на
         формулата важи за новите импорти; качените коли се преизчисляват само ръчно (по-долу) или една по една от
-        страницата им („Преизчисли“).
+        страницата им („Преизчисли“). При autowini за избрани марки и модели към морския транспорт се добавя
+        „Допълнителен морски транспорт“.
       </p>
       {error && <p className="mt-4 text-sm font-semibold text-warn">{error}</p>}
       {!profiles && !error && <p className="mt-6 text-sm text-muted">Зареждане…</p>}
@@ -54,10 +57,11 @@ export default function AdminPricingPage() {
             key={p.id}
             profile={p}
             onSaved={(saved) => setProfiles((list) => list?.map((x) => (x.id === saved.id ? saved : x)) ?? null)}
+            onRecalcStarted={() => setRecalcStarted((n) => n + 1)}
           />
         ))}
       </div>
-      <PriceRecalcPanel />
+      <PriceRecalcPanel reloadKey={recalcStarted} />
     </div>
   );
 }
@@ -105,7 +109,10 @@ function RatesCard() {
 
 const rateFormat = new Intl.NumberFormat("bg-BG", { maximumSignificantDigits: 5 });
 
-type FieldName = Exclude<keyof PricingProfile, "id" | "updatedAt" | "dutyBrackets">;
+type FieldName = Exclude<keyof PricingProfile, "id" | "updatedAt" | "dutyBrackets" | "extraSeaModels">;
+
+// the extra sea freight for chosen makes / models: autowini only
+const EXTRA_SEA_PROFILE = "AUTOWINI";
 
 const fields: { name: FieldName; label: string; hint: string; max?: number }[] = [
   { name: "seaFreight", label: "Морски транспорт, €", hint: "до европейското пристанище" },
@@ -115,9 +122,22 @@ const fields: { name: FieldName; label: string; hint: string; max?: number }[] =
   { name: "markupThreshold", label: "Праг на надценката (FOB), €", hint: "до него включително — първата сума" },
   { name: "markupLow", label: "Надценка до прага, €", hint: "фиксирана сума" },
   { name: "markupHigh", label: "Надценка над прага, €", hint: "фиксирана сума" },
+  {
+    name: "extraSeaFreight",
+    label: "Допълнителен морски транспорт, €",
+    hint: "добавя се към морския транспорт само за избраните по-долу марки и модели",
+  },
 ];
 
-function ProfileForm({ profile, onSaved }: { profile: PricingProfile; onSaved: (p: PricingProfile) => void }) {
+function ProfileForm({
+  profile,
+  onSaved,
+  onRecalcStarted,
+}: {
+  profile: PricingProfile;
+  onSaved: (p: PricingProfile) => void;
+  onRecalcStarted: () => void;
+}) {
   const { adminFetch } = useAdmin();
   const [values, setValues] = useState(profile);
   const [example, setExample] = useState(20000);
@@ -125,10 +145,14 @@ function ProfileForm({ profile, onSaved }: { profile: PricingProfile; onSaved: (
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   const table = values.dutyBrackets.length > 0;
-  const shown = fields.filter((f) => !(table && f.name === "dutyVatPct"));
+  const extraSea = profile.id === EXTRA_SEA_PROFILE;
+  const shown = fields.filter(
+    (f) => !(table && f.name === "dutyVatPct") && (extraSea || f.name !== "extraSeaFreight"),
+  );
   const changed =
     fields.some((f) => values[f.name] !== profile[f.name]) ||
-    JSON.stringify(values.dutyBrackets) !== JSON.stringify(profile.dutyBrackets);
+    JSON.stringify(values.dutyBrackets) !== JSON.stringify(profile.dutyBrackets) ||
+    JSON.stringify(values.extraSeaModels) !== JSON.stringify(profile.extraSeaModels);
   const upTos = values.dutyBrackets.filter((r) => r.fobUpTo != null).map((r) => r.fobUpTo);
   const valid =
     shown.every(
@@ -152,6 +176,19 @@ function ProfileForm({ profile, onSaved }: { profile: PricingProfile; onSaved: (
       onSaved(saved);
       setValues(saved);
       setMessage({ ok: true, text: "Записано ✓ Важи за новите импорти; качените коли — след преизчисляване." });
+      if (
+        extraSea &&
+        window.confirm(
+          "Формулата е записана. Да преизчисля ли сега цените на колите от autowini от записаната ФОБ? Отнема секунди; колите с ръчна крайна цена не се пипат.",
+        )
+      ) {
+        await adminFetch("/api/admin/pricing-profiles/recalculations", {
+          method: "POST",
+          body: JSON.stringify({ source: "AUTOWINI", mode: "STORED" }),
+        });
+        onRecalcStarted();
+        setMessage({ ok: true, text: "Записано ✓ Цените на autowini се преизчисляват (отчетът е по-долу)." });
+      }
     } catch (err) {
       setMessage({ ok: false, text: err instanceof Error ? err.message : "Грешка" });
     } finally {
@@ -189,6 +226,14 @@ function ProfileForm({ profile, onSaved }: { profile: PricingProfile; onSaved: (
       </div>
 
       <DutyTable profileId={profile.id} rows={values.dutyBrackets} onChange={(dutyBrackets) => setValues({ ...values, dutyBrackets })} />
+
+      {extraSea && (
+        <ExtraSeaModels
+          rows={values.extraSeaModels}
+          amount={values.extraSeaFreight}
+          onChange={(extraSeaModels) => setValues({ ...values, extraSeaModels })}
+        />
+      )}
 
       <div className="mt-5 rounded-xl bg-paper p-4 text-sm">
         <div className="flex flex-wrap items-center gap-2">
@@ -376,6 +421,133 @@ function DutyTable({
           </button>
         </>
       )}
+    </fieldset>
+  );
+}
+
+function sameRow(a: ExtraSeaModel, b: ExtraSeaModel) {
+  return a.make.toLowerCase() === b.make.toLowerCase() && (a.model ?? "").toLowerCase() === (b.model ?? "").toLowerCase();
+}
+
+/**
+ * The makes / models whose cars pay the extra sea freight, picked from autowini's own menu (the automatic import's
+ * lists); a make without a model = all its models.
+ */
+function ExtraSeaModels({
+  rows,
+  amount,
+  onChange,
+}: {
+  rows: ExtraSeaModel[];
+  amount: number;
+  onChange: (rows: ExtraSeaModel[]) => void;
+}) {
+  const { adminFetch } = useAdmin();
+  const [brands, setBrands] = useState<AutoImportCatalogEntry[] | null>(null);
+  const [brand, setBrand] = useState("");
+  const [models, setModels] = useState<AutoImportCatalogEntry[] | null>(null);
+  const [model, setModel] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    adminFetch<AutoImportCatalogEntry[]>("/api/admin/auto-import/AUTOWINI/catalog")
+      .then(setBrands)
+      .catch((e: Error) => setError(`Списъкът с марки на autowini не се зареди: ${e.message}`));
+  }, [adminFetch]);
+
+  useEffect(() => {
+    if (!brand) return;
+    let cancelled = false;
+    adminFetch<AutoImportCatalogEntry[]>(`/api/admin/auto-import/AUTOWINI/catalog/${encodeURIComponent(brand)}/models`)
+      .then((m) => !cancelled && setModels(m))
+      .catch((e: Error) => !cancelled && setError(`Моделите не се заредиха: ${e.message}`));
+    return () => {
+      cancelled = true;
+    };
+  }, [adminFetch, brand]);
+
+  const brandName = brands?.find((b) => b.code === brand)?.name ?? "";
+  const candidate: ExtraSeaModel | null = brandName
+    ? { brandCode: brand, make: brandName, model: model || null }
+    : null;
+  const already = candidate != null && rows.some((r) => sameRow(r, candidate));
+  const sorted = [...rows].sort(
+    (a, b) => a.make.localeCompare(b.make) || (a.model ?? "").localeCompare(b.model ?? ""),
+  );
+
+  return (
+    <fieldset className="mt-5 rounded-xl border border-line p-4">
+      <legend className="px-1 text-sm font-bold">Модели с допълнителен морски транспорт</legend>
+      <p className="text-xs text-muted">
+        Колите от autowini с тези марка и модел плащат {Number.isFinite(amount) ? formatEur(amount) : "—"} повече морски
+        транспорт. Марка без модел = всички модели на марката. Сравнява се с марката и модела на колата (без значение
+        главни/малки букви, интервали и тирета).
+      </p>
+      {sorted.length === 0 ? (
+        <p className="mt-3 text-sm text-muted">Няма избрани модели.</p>
+      ) : (
+        <ul className="mt-3 flex flex-wrap gap-2 text-sm">
+          {sorted.map((r) => (
+            <li key={`${r.make}|${r.model ?? ""}`} className="flex items-center gap-1 rounded-full bg-paper px-3 py-1 ring-1 ring-line">
+              <span>
+                {r.make} — {r.model ?? "всички модели"}
+              </span>
+              <button
+                type="button"
+                onClick={() => onChange(rows.filter((x) => !sameRow(x, r)))}
+                className="px-1 text-muted hover:text-warn"
+                aria-label={`Махни ${r.make} ${r.model ?? ""}`}
+              >
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-3 flex flex-wrap items-end gap-2">
+        <select
+          value={brand}
+          onChange={(e) => {
+            setBrand(e.target.value);
+            setModels(null);
+            setModel("");
+          }}
+          className="field w-auto py-1.5!"
+          aria-label="Марка"
+          disabled={!brands}
+        >
+          <option value="">{brands ? "Марка…" : "Зареждане…"}</option>
+          {brands?.map((b) => (
+            <option key={b.code} value={b.code}>
+              {b.name}
+            </option>
+          ))}
+        </select>
+        <select
+          value={model}
+          onChange={(e) => setModel(e.target.value)}
+          className="field w-auto py-1.5!"
+          aria-label="Модел"
+          disabled={!brand || !models}
+        >
+          <option value="">{brand && !models ? "Зареждане…" : "Всички модели"}</option>
+          {models?.map((m) => (
+            <option key={m.code} value={m.name}>
+              {m.name}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          disabled={!candidate || already}
+          onClick={() => candidate && onChange([...rows, candidate])}
+          className="btn-ghost py-1.5!"
+        >
+          {already ? "Вече е добавен" : "+ Добави"}
+        </button>
+      </div>
+      {error && <p className="mt-2 text-xs font-semibold text-warn">{error}</p>}
+      <p className="mt-2 text-xs text-muted">Промените важат след „Запиши“.</p>
     </fieldset>
   );
 }
