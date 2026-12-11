@@ -1347,3 +1347,30 @@ export interface OrderCarLookup {
   priceEur: number | null;
   activeOrderId: number | null;
 }
+
+/** A car on the site that is not posted anywhere yet, suggested for publishing (backend `suggestions`). */
+export interface PostSuggestion {
+  carId: number;
+  slug: string;
+  title: string;
+  make: string | null;
+  model: string | null;
+  year: number | null;
+  mileageKm: number | null;
+  fuelType: string | null;
+  priceEur: number;
+  coverUrl: string | null;
+  rank: number;
+  score: number;
+  inquiries: number;
+  posted: number;
+  removed: number;
+  modelAvgPriceEur: number | null;
+  belowAvgPct: number;
+  priceDropEur: number | null;
+}
+
+export interface PostSuggestions {
+  generatedAt: string | null;
+  sources: { source: CarSource; items: PostSuggestion[] }[];
+}
