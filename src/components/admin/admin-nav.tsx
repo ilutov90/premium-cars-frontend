@@ -13,6 +13,7 @@ const links: [string, string][] = [
   ["/admin/templates", "Шаблони"],
   ["/admin/marketplace", "Модели в обявите"],
   ["/admin/scheduled", "Насрочени"],
+  ["/admin/suggestions", "Предложения"],
   ["/admin/inquiries", "Запитвания"],
   ["/admin/reports", "Отчет"],
   ["/admin/removed", "Изчезнали обяви"],
