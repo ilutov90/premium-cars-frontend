@@ -117,6 +117,8 @@ export function loadPixel(pixelId: string): void {
   script.async = true;
   script.src = "https://connect.facebook.net/en_US/fbevents.js";
   document.head.appendChild(script);
+  // No automatic events: Meta's guessed "Lead" from button clicks (cs_est) mixed with the real ones.
+  fbq("set", "autoConfig", false, pixelId);
   fbq("init", pixelId);
 }
 

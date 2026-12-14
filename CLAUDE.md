@@ -132,7 +132,8 @@ Run `npm run lint` and `npm run build` before finishing a change.
   `{{link}}` in the post templates gets UTM parameters per template (`postUtm` in `post-template.ts`). The Meta Pixel
   id is saved under "Шаблони → Общи данни" (backend `post_setting`); `cookie-consent.tsx` (in the layout) shows the
   cookie banner only when a pixel (or Google) id is set and loads the pixel only after "Приемам" (PageView per page, Lead on a sent
-  inquiry). Keep the privacy policy (`/privacy#cookies`) in line with it. The Google tag is set up there too
+  inquiry; Meta's automatic events are off, `fbq("set", "autoConfig", false, id)` before `init`: they counted button
+  clicks as Leads, Dec 2026). Keep the privacy policy (`/privacy#cookies`) in line with it. The Google tag is set up there too
   (`googleAdsId`, `googleAnalyticsId`, the Ads conversion labels `googleLeadLabel` / `googlePhoneLabel` / `googleViberLabel`):
   any of the pixel, Ads or Analytics id shows the banner, and `gtag.js` is injected only after "Приемам"
   (`loadGoogleTag` in `marketing.ts`: Consent Mode v2 default denied, then granted; `config` per id sends the first
