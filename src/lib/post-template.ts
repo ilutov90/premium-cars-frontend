@@ -83,6 +83,22 @@ export function carLink(siteOrigin: string, slug: string, kind?: TemplateKind): 
   return `${base}?${qs}`;
 }
 
+/**
+ * The link of a car shared by hand in a Facebook group: its own UTM, with the group's id in utm_content so the report
+ * shows which group brought an inquiry. Never "facebook", "fb", "ig" or "meta" as the source (those count as paid ads).
+ */
+export const fbGroupUtm = { source: "fb_group", medium: "social", campaign: "group_share" };
+
+export function fbGroupLink(siteOrigin: string, slug: string, groupId: number): string {
+  const qs = new URLSearchParams({
+    utm_source: fbGroupUtm.source,
+    utm_medium: fbGroupUtm.medium,
+    utm_campaign: fbGroupUtm.campaign,
+    utm_content: String(groupId),
+  });
+  return `${siteOrigin}/cars/${slug}?${qs}`;
+}
+
 /** The shared details with the site.ts defaults filled in where nothing is saved. */
 export const effectiveSettings = (saved: PostSettings | null | undefined) => contactDetails(saved);
 
