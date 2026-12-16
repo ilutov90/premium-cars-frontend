@@ -9,6 +9,7 @@ const links: [string, string][] = [
   ["/admin", "Коли и импорт"],
   ["/admin/auto-import", "Автоматичен импорт"],
   ["/admin/orders", "Поръчки"],
+  ["/admin/finance", "Приходи и разходи"],
   ["/admin/pricing", "Цени"],
   ["/admin/templates", "Шаблони"],
   ["/admin/marketplace", "Модели в обявите"],

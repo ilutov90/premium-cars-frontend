@@ -8,6 +8,7 @@ import { OrderCandidates } from "./order-candidates";
 import { OrderChangeCar } from "./order-change-car";
 import { OrderContacts } from "./order-contacts";
 import { OrderDocuments } from "./order-documents";
+import { OrderProfit } from "./order-profit";
 import { OrderStatusChip } from "./order-status-chip";
 import { StatusBadge } from "./status-badge";
 import { CarImage } from "@/components/car-image";
@@ -360,6 +361,8 @@ export function OrderEditor({ orderId, initialCarId }: { orderId: number | null;
         {order && (isLead || order.candidates.length > 0) && (
           <OrderCandidates orderId={order.id} candidates={order.candidates} editable={order.status === "LEAD"} onOrder={onCandidates} />
         )}
+
+        {order && order.status !== "LEAD" && order.status !== "CANCELLED" && <OrderProfit orderId={order.id} title={order.car.title} />}
 
         <fieldset className="rounded-2xl border border-line bg-card p-5">
           <legend className="px-1 text-sm font-bold">Клиент</legend>

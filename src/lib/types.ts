@@ -1374,3 +1374,127 @@ export interface PostSuggestions {
   generatedAt: string | null;
   sources: { source: CarSource; items: PostSuggestion[] }[];
 }
+
+/** Income and expenses (backend `finance`). Money in EUR, dates `yyyy-MM-dd` (Sofia days). */
+export type FinanceKind = "INCOME" | "EXPENSE";
+export type FinanceChannel = "FACEBOOK" | "GOOGLE";
+
+export interface FinanceCategory {
+  id: number;
+  kind: FinanceKind;
+  name: string;
+  channel: FinanceChannel | null;
+  sortOrder: number;
+  archived: boolean;
+  used: boolean;
+}
+
+export interface FinanceCategoryRequest {
+  kind: FinanceKind;
+  name: string;
+  channel: FinanceChannel | null;
+  sortOrder: number;
+  archived: boolean;
+}
+
+export interface FinanceEntryFile {
+  id: number;
+  fileName: string;
+  contentType: string;
+  size: number;
+}
+
+export interface FinanceEntry {
+  id: number;
+  kind: FinanceKind;
+  categoryId: number;
+  categoryName: string;
+  date: string;
+  amountEur: number;
+  originalAmount: number | null;
+  originalCurrency: string | null;
+  description: string | null;
+  orderId: number | null;
+  orderTitle: string | null;
+  recurringId: number | null;
+  files: FinanceEntryFile[];
+  createdBy: string | null;
+  createdAt: string;
+}
+
+export interface FinanceEntryRequest {
+  kind: FinanceKind;
+  categoryId: number;
+  date: string;
+  amountEur: number;
+  originalAmount: number | null;
+  originalCurrency: string | null;
+  description: string | null;
+  orderId: number | null;
+}
+
+export interface FinanceEntryPage extends PageResponse<FinanceEntry> {
+  incomeEur: number;
+  expenseEur: number;
+  netEur: number;
+}
+
+export interface FinanceTotals {
+  incomeEur: number;
+  expenseEur: number;
+  netEur: number;
+}
+
+export interface FinanceChannelStats {
+  channel: FinanceChannel;
+  spendEur: number;
+  inquiries: number;
+  orders: number;
+  costPerInquiryEur: number | null;
+  costPerOrderEur: number | null;
+}
+
+export interface FinanceSummary {
+  from: string;
+  to: string;
+  carProfitCategoryId: number | null;
+  period: FinanceTotals;
+  allTime: FinanceTotals;
+  byCategory: { categoryId: number; name: string; kind: FinanceKind; amountEur: number }[];
+  byMonth: { month: string; incomeEur: number; expenseEur: number; netEur: number }[];
+  channels: FinanceChannelStats[];
+}
+
+export interface FinanceOrderProfit {
+  orderId: number;
+  orderTitle: string | null;
+  customerName: string | null;
+  status: OrderStatus;
+  contractDate: string | null;
+  agreedPriceEur: number | null;
+  suggestedEur: number | null;
+  entryId: number | null;
+  entryAmountEur: number | null;
+  carProfitCategoryId: number;
+}
+
+export type FinanceFrequency = "MONTHLY" | "YEARLY";
+
+export interface FinanceRecurringRequest {
+  kind: FinanceKind;
+  categoryId: number;
+  amountEur: number;
+  description: string | null;
+  frequency: FinanceFrequency;
+  dayOfMonth: number;
+  month: number | null;
+  startDate: string;
+  endDate: string | null;
+  active: boolean;
+}
+
+export interface FinanceRecurring extends FinanceRecurringRequest {
+  id: number;
+  categoryName: string;
+  nextDate: string | null;
+}
