@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 // The text follows the GDPR (Regulation (EU) 2016/679) information duties (Art. 13). Keep it in line with what the
-// site really does: the inquiry form (with "Откъде научихте" and where the visit came from), "Доставени коли", the
+// site really does: the inquiry form (with where the visit came from), "Доставени коли", the
 // admin session cookies, the Meta Pixel and the Google tag after consent (cookie-consent.tsx), the processors below.
 export default function PrivacyPage() {
   const mail = <a href={`mailto:${company.email}`}>{company.email}</a>;
@@ -112,7 +112,7 @@ export default function PrivacyPage() {
           буква „е“).
         </li>
         <li>
-          <strong>За да знаем откъде идват запитванията</strong> („Откъде научихте за нас“ и линкът, по който сте
+          <strong>За да знаем откъде идват запитванията</strong> (линкът, по който сте
           дошли) — наш легитимен интерес да преценяваме рекламата си (чл. 6, ал. 1, буква „е“).
         </li>
         <li>

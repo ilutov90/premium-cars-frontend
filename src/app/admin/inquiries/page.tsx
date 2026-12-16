@@ -5,14 +5,13 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { OrderStatusChip } from "@/components/admin/order-status-chip";
 import { useAdmin } from "@/components/admin/admin-context";
-import { formatDate, heardFromLabels, inquiryStatusLabels } from "@/lib/format";
+import { formatDate, inquiryStatusLabels } from "@/lib/format";
 import type { AdminInquiry, InquiryStatus, PageResponse } from "@/lib/types";
 
 /** "Откъде: Facebook · линк: facebook / social / car-post · сайт: l.facebook.com · страница: /cars/…" */
 function sourceLine(q: AdminInquiry): string | null {
   const a = q.attribution;
   const parts: string[] = [];
-  if (q.heardFrom) parts.push(`Откъде: ${heardFromLabels[q.heardFrom]}`);
   const utm = [a?.utmSource, a?.utmMedium, a?.utmCampaign, a?.utmContent].filter(Boolean).join(" / ");
   if (utm) parts.push(`линк: ${utm}`);
   if (a?.referrer) parts.push(`сайт: ${a.referrer}`);

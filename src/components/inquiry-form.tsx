@@ -3,13 +3,10 @@
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { PUBLIC_API_URL } from "@/lib/config";
-import { heardFromLabels } from "@/lib/format";
 import { trackEvent, trackGoogleConversion, visitAttribution } from "@/lib/marketing";
 import { site, viberChatHref } from "@/lib/site";
 import { ViberIcon } from "./icons";
-import type { FilterOptions, HeardFrom, PostSettings } from "@/lib/types";
-
-const heardFromOptions = Object.keys(heardFromLabels) as HeardFrom[];
+import type { FilterOptions, PostSettings } from "@/lib/types";
 
 type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; message: string };
 
@@ -76,7 +73,6 @@ export function InquiryForm({
           wanted: general ? wantedCar(form) : null,
           website: form.get("website"), // honeypot
           privacyAccepted: form.get("privacy") === "on",
-          heardFrom: form.get("heardFrom") || null,
           attribution: visitAttribution(),
         }),
       });
@@ -219,19 +215,6 @@ export function InquiryForm({
           />
         </div>
       )}
-      <div>
-        <label className="label" htmlFor={`${id}-heard`}>
-          Откъде научихте за нас?
-        </label>
-        <select id={`${id}-heard`} name="heardFrom" className="field" defaultValue="">
-          <option value="">Изберете (по желание)</option>
-          {heardFromOptions.map((h) => (
-            <option key={h} value={h}>
-              {heardFromLabels[h]}
-            </option>
-          ))}
-        </select>
-      </div>
       <label className="flex items-start gap-2.5 text-sm text-muted">
         <input name="privacy" type="checkbox" required className="mt-0.5 h-4 w-4 shrink-0 accent-accent" />
         <span>
