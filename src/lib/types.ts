@@ -414,7 +414,6 @@ export interface AdminInquiry {
   message: string | null;
   status: InquiryStatus;
   createdAt: string;
-  heardFrom: HeardFrom | null;
   attribution: Attribution;
   /** the order made from this inquiry ("Свързахме се" makes a potential one) */
   orderId: number | null;
@@ -422,19 +421,6 @@ export interface AdminInquiry {
   otherInquiryIds: number[];
   otherOrderIds: number[];
 }
-
-/** "Откъде научихте за нас?" (backend HeardFrom); labels in format.ts. */
-export type HeardFrom =
-  | "FACEBOOK"
-  | "INSTAGRAM"
-  | "GOOGLE"
-  | "MOBILE_BG"
-  | "VIBER"
-  | "TIKTOK"
-  | "YOUTUBE"
-  | "FRIEND"
-  | "RETURNING"
-  | "OTHER";
 
 /** How a visitor reached the site (backend Attribution): the first page of the visit, kept until they write. */
 export interface Attribution {
@@ -458,14 +444,12 @@ export interface InquiryReport {
   to: string;
   total: number;
   byStatus: ReportCount[];
-  byHeardFrom: ReportCount[];
   byUtmSource: ReportCount[];
   byUtmCampaign: ReportCount[];
   byCar: { carId: number | null; carTitle: string | null; carSlug: string | null; count: number }[];
   byWeek: { weekStart: string; count: number }[];
   funnelBySource: Funnel[];
   funnelByCampaign: Funnel[];
-  funnelByHeardFrom: Funnel[];
   /** key = LostReason name or null */
   lostReasons: ReportCount[];
   /**
@@ -1292,7 +1276,6 @@ export interface OrderInquiryInfo {
   carTitle: string | null;
   carSlug: string | null;
   status: string;
-  heardFrom: HeardFrom | null;
   attribution: Attribution | null;
 }
 

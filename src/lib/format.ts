@@ -5,7 +5,6 @@ import type {
   ContactKind,
   Drivetrain,
   FuelType,
-  HeardFrom,
   InquiryStatus,
   LostReason,
   OrderDocumentKind,
@@ -120,20 +119,6 @@ export const inquiryStatusLabels: Record<InquiryStatus, string> = {
   NEW: "Ново",
   CONTACTED: "Свързахме се",
   CLOSED: "Приключено",
-};
-
-/** "Откъде научихте за нас?" in the inquiry form, in the order shown there. */
-export const heardFromLabels: Record<HeardFrom, string> = {
-  FACEBOOK: "Facebook",
-  INSTAGRAM: "Instagram",
-  GOOGLE: "Google",
-  MOBILE_BG: "mobile.bg",
-  VIBER: "Viber",
-  TIKTOK: "TikTok",
-  YOUTUBE: "YouTube",
-  FRIEND: "Препоръка от познат",
-  RETURNING: "Вече сме работили заедно",
-  OTHER: "Друго",
 };
 
 /** Body types as the source sites write them (English). Unknown values are shown as they are. */

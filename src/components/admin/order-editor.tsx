@@ -12,7 +12,7 @@ import { OrderProfit } from "./order-profit";
 import { OrderStatusChip } from "./order-status-chip";
 import { StatusBadge } from "./status-badge";
 import { CarImage } from "@/components/car-image";
-import { formatDate, formatEur, formatKm, heardFromLabels, lostReasonLabels, orderStatusLabels, sourceLabels } from "@/lib/format";
+import { formatDate, formatEur, formatKm, lostReasonLabels, orderStatusLabels, sourceLabels } from "@/lib/format";
 import { phoneHref, viberChatHref } from "@/lib/site";
 import { fromSofiaInput, toSofiaInput } from "@/lib/sofia-time";
 import type { AdminOrder, LostReason, OrderCarLookup, OrderCustomer, OrderRequest, OrderStatus } from "@/lib/types";
@@ -237,7 +237,6 @@ export function OrderEditor({ orderId, initialCarId }: { orderId: number | null;
                 {order.inquiry.carTitle ?? `Обява № ${order.inquiry.carId}`}
               </Link>
             )}
-            {order.inquiry.heardFrom && <span>Откъде: {heardFromLabels[order.inquiry.heardFrom]}</span>}
             {(order.inquiry.attribution?.utmSource || order.inquiry.attribution?.utmCampaign) && (
               <span>
                 линк: {[order.inquiry.attribution.utmSource, order.inquiry.attribution.utmCampaign].filter(Boolean).join(" / ")}

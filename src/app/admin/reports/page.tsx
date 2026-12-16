@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-context";
-import { formatDay, fuelLabels, heardFromLabels, inquiryStatusLabels, lostReasonLabels } from "@/lib/format";
-import type { CarFactCount, Funnel, HeardFrom, InquiryReport, InquiryStatus, LostReason } from "@/lib/types";
+import { formatDay, fuelLabels, inquiryStatusLabels, lostReasonLabels } from "@/lib/format";
+import type { CarFactCount, Funnel, InquiryReport, InquiryStatus, LostReason } from "@/lib/types";
 
 /** yyyy-MM-dd of a local day. */
 function isoDay(d: Date): string {
@@ -57,7 +57,7 @@ export default function AdminReportsPage() {
         <div>
           <h1 className="text-xl font-extrabold">Отчет за запитванията</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
-            Откъде идват клиентите. „Откъде научихте“ е отговорът на клиента във формата; „Линк“ е източникът от
+            Откъде идват клиентите. „Линк“ е източникът от
             линка, по който е дошъл (Facebook, Viber, mobile.bg — линковете в публикациите го носят сами). Запитванията
             по телефон и в Messenger не влизат тук: записвайте ги в таблицата с клиенти.
           </p>
@@ -114,14 +114,6 @@ export default function AdminReportsPage() {
             <p className="mt-6 text-sm text-muted">Няма запитвания за този период.</p>
           ) : (
             <div className="mt-6 grid gap-6 lg:grid-cols-2">
-              <Bars
-                title="Откъде научихте за нас?"
-                rows={report.byHeardFrom.map((c) => ({
-                  label: c.key ? (heardFromLabels[c.key as HeardFrom] ?? c.key) : "Не е посочено",
-                  count: c.count,
-                  muted: !c.key,
-                }))}
-              />
               <Bars
                 title="Линк (utm_source)"
                 rows={report.byUtmSource.map((c) => ({
@@ -196,12 +188,6 @@ export default function AdminReportsPage() {
             <div className="space-y-4">
               <FunnelTable title="По линк (utm_source)" rows={report.funnelBySource} none="Без проследен линк" />
               <FunnelTable title="По кампания (utm_campaign)" rows={report.funnelByCampaign} none="Без кампания" />
-              <FunnelTable
-                title="Откъде научихте за нас?"
-                rows={report.funnelByHeardFrom}
-                none="Не е посочено"
-                label={(k) => heardFromLabels[k as HeardFrom] ?? k}
-              />
               <Bars
                 title="Причини за отказ"
                 rows={report.lostReasons.map((c) => ({

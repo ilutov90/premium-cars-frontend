@@ -128,7 +128,7 @@ Run `npm run lint` and `npm run build` before finishing a change.
   Viber link and office saved in the admin panel ("Шаблони → Общи данни") override them in the posts and in the
   footer (`getContact()`, `contactDetails()`).
 - The inquiry form (`inquiry-form.tsx`): the general one is make, model (suggestions from the catalog, any text goes), year and a required phone, sent as the message "Търся: …"; on a car page phone and message. The name is optional. The form is only on its own page, `/zapitvane` (`src/app/zapitvane/page.tsx`: `?kola={slug}` asks about that car, `?make=` / `?model=` prefill the general form): Facebook's and Instagram's in-app browsers moved ad visitors from the home page to the form, so every other page shows a button instead (`inquiry-link.tsx`: `InquiryCta`, `inquiryHref`; the home page's block keeps `id="contact"` and the landing pages' `id="niche-contact"` for old links), and every "Запитване" link (header, menu, footer, pages) leads there. Both have "Пишете ни във Viber" (`viberChatHref`: a chat with the contact phone, with a first message on a car page).
-- Marketing: the inquiry form sends "Откъде научихте за нас?" (`heardFrom`, labels in `format.ts`) and where the visit
+- Marketing: the inquiry form sends where the visit
   came from (`src/lib/marketing.ts`: UTM parameters, first page, referring site, kept in sessionStorage for the tab).
   `{{link}}` in the post templates gets UTM parameters per template (`postUtm` in `post-template.ts`). The Meta Pixel
   id is saved under "Шаблони → Общи данни" (backend `post_setting`); `cookie-consent.tsx` (in the layout) shows the
@@ -178,7 +178,7 @@ Run `npm run lint` and `npm run build` before finishing a change.
   toggle (`?followUp=1`) and a badge on the "Поръчки" nav link (`GET /api/admin/orders/follow-ups`). A cancelled order has a
   `lostReason`. The editor also shows the site inquiry the order came from and "Познат клиент" (same phone); on `/admin/inquiries`
   each inquiry links its order ("Създай поръчка" = `POST /api/admin/inquiries/{id}/order`; "Свързахме се" makes a LEAD), and
-  `/admin/reports` has the funnel "От запитване до продажба" per source / campaign / "Откъде научихте" plus the lost reasons.
+  `/admin/reports` has the funnel "От запитване до продажба" per source / campaign plus the lost reasons.
 - The mobile.bg dialog (`mobile-bg-panel.tsx`) marks every field that keeps it from being sent in red (`danger`), lists
   them left of its button and keeps the button off until they are filled; a make or model outside mobile.bg's list counts.
 - Design tokens are in `src/app/globals.css` (`@theme`: paper, card, ink, muted, line, accent, danger). Use them
