@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-context";
+import { FbGroupsSettings } from "@/components/admin/fb-groups-settings";
 import { defaultLocationLines } from "@/lib/description";
 import { formatDate } from "@/lib/format";
 import {
@@ -136,6 +137,8 @@ export default function AdminTemplatesPage() {
       </p>
 
       <SharedDetails saved={settings} onSaved={setSettings} />
+
+      <FbGroupsSettings />
 
       <LogoSettings />
 

@@ -1498,3 +1498,32 @@ export interface FinanceRecurring extends FinanceRecurringRequest {
   categoryName: string;
   nextDate: string | null;
 }
+
+/** A Facebook group the cars are shared to by hand (backend FbGroup); `shares` = cars shared there. */
+export interface FbGroup {
+  id: number;
+  name: string;
+  url: string;
+  note: string | null;
+  active: boolean;
+  sortOrder: number;
+  shares: number;
+}
+
+export interface FbGroupRequest {
+  name: string;
+  url: string;
+  note: string;
+  active: boolean;
+  sortOrder: number;
+}
+
+/** An active group with this car's share (backend FbGroupShare); sharedAt null = not shared yet. */
+export interface FbGroupShare {
+  groupId: number;
+  name: string;
+  url: string;
+  note: string | null;
+  sharedAt: string | null;
+  sharedBy: string | null;
+}

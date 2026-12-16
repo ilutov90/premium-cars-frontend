@@ -7,6 +7,7 @@ import { useAdmin } from "./admin-context";
 import { CarsBgPanel } from "./cars-bg-panel";
 import { MobileBgPanel } from "./mobile-bg-panel";
 import { SocialPostPanel } from "./social-post-panel";
+import { FbGroupsPanel } from "./fb-groups-panel";
 import { StatusBadge } from "./status-badge";
 import { translatedSheet } from "@/lib/spec-sheet";
 import {
@@ -325,6 +326,7 @@ export function CarEditor({ params }: { params: Promise<{ id: string }> }) {
           />
           {/* new text after every save */}
           <SocialPostPanel key={car.updatedAt} car={car} />
+          <FbGroupsPanel car={car} />
           <MobileBgPanel car={car} />
           <CarsBgPanel car={car} />
           <section>

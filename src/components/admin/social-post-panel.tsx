@@ -254,6 +254,15 @@ export function SocialPostPanel({ car }: { car: AdminCar }) {
           ))}
         </ul>
       )}
+      {!waiting && batchPosts.some((p) => p.network === "FACEBOOK" && p.status === "PUBLISHED") && (
+        <button
+          type="button"
+          className="mt-1 text-xs font-semibold text-accent hover:underline"
+          onClick={() => document.getElementById("fb-groups-panel")?.scrollIntoView({ behavior: "smooth" })}
+        >
+          Сподели и в Facebook групи ↓
+        </button>
+      )}
       {!waiting && batchPosts.some((p) => p.status === "FAILED") && (
         <p className="mt-1 text-xs text-muted">
           Проверете дали постът все пак не е излязъл. Ако не е, натиснете „Публикувай…“ отново: отметнати ще са само
