@@ -81,11 +81,6 @@ export function searchCars(params: CarSearch, size = 12, repeated?: Record<strin
   return get<PageResponse<CarSummary>>(`/api/public/cars?${qs.toString()}`);
 }
 
-/** The public cars posted to Instagram, the most recently posted first (the page linked from the profile). */
-export function getInstagramCars(page = 0, size = 24) {
-  return get<PageResponse<CarSummary>>(`/api/public/instagram/cars?page=${page}&size=${size}`);
-}
-
 export async function getCar(slug: string): Promise<CarDetail | null> {
   try {
     return await get<CarDetail>(`/api/public/cars/${encodeURIComponent(slug)}`);
