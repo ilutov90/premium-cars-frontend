@@ -64,7 +64,7 @@ export const placeholders: { key: string; description: string; example: string }
   {
     key: "short_link",
     description: "Кратък линк към колата в сайта (само за публикувани коли; препраща към колата с UTM като {{link}})",
-    example: "premiumcarsimport.bg/k/7",
+    example: "https://premiumcarsimport.bg/k/7",
   },
   { key: "phone", description: "Телефон (общ за всички коли, от „Общи данни“)", example: site.phone },
   { key: "viber_link", description: "Линк към Viber канала (общ, от „Общи данни“)", example: site.viberLink },
@@ -92,12 +92,12 @@ export function carLink(siteOrigin: string, slug: string, kind?: TemplateKind): 
 const shortLinkSuffix: Record<TemplateKind, string> = { FACEBOOK: "", VIBER: "v", VIBER_SHORT: "v", MOBILE_BG: "m" };
 
 /**
- * The car's short link for a post, "premiumcarsimport.bg/k/{id}" (+ a letter per template, no "https://", no "www."):
+ * The car's short link for a post, "https://premiumcarsimport.bg/k/{id}" (+ a letter per template; with the scheme, so
+ * every network makes it a link):
  * the site's /k/{ref} redirects it to the car's page with the template's UTM parameters (`shortLinkTarget`).
  */
 export function carShortLink(siteOrigin: string, id: number, kind?: TemplateKind): string {
-  const host = siteOrigin.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/+$/, "");
-  return `${host}/k/${id}${kind ? shortLinkSuffix[kind] : ""}`;
+  return `${siteOrigin.replace(/\/+$/, "")}/k/${id}${kind ? shortLinkSuffix[kind] : ""}`;
 }
 
 /** The number and the template of a short link's "{id}[letter]"; null when it is not one. */
