@@ -61,6 +61,11 @@ export const placeholders: { key: string; description: string; example: string }
     description: "Линк към колата в сайта (само за публикувани коли; с UTM, за да се вижда в „Отчет“ откъде е дошъл клиентът)",
     example: "https://…/cars/kia-sportage-2024-7?utm_source=facebook&utm_medium=social&utm_campaign=car-post",
   },
+  {
+    key: "short_link",
+    description: "Кратък линк към колата в сайта (само за публикувани коли; препраща към колата с UTM като {{link}})",
+    example: "premiumcarsimport.bg/k/7",
+  },
   { key: "phone", description: "Телефон (общ за всички коли, от „Общи данни“)", example: site.phone },
   { key: "viber_link", description: "Линк към Viber канала (общ, от „Общи данни“)", example: site.viberLink },
   { key: "office", description: "Офис (общ, от „Общи данни“)", example: site.office },
@@ -81,6 +86,26 @@ export function carLink(siteOrigin: string, slug: string, kind?: TemplateKind): 
   const u = postUtm[kind];
   const qs = new URLSearchParams({ utm_source: u.source, utm_medium: u.medium, utm_campaign: u.campaign });
   return `${base}?${qs}`;
+}
+
+/** The letter after the car's number in a short link, per template ("" = Facebook / Instagram). */
+const shortLinkSuffix: Record<TemplateKind, string> = { FACEBOOK: "", VIBER: "v", VIBER_SHORT: "v", MOBILE_BG: "m" };
+
+/**
+ * The car's short link for a post, "premiumcarsimport.bg/k/{id}" (+ a letter per template, no "https://", no "www."):
+ * the site's /k/{ref} redirects it to the car's page with the template's UTM parameters (`shortLinkTarget`).
+ */
+export function carShortLink(siteOrigin: string, id: number, kind?: TemplateKind): string {
+  const host = siteOrigin.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/+$/, "");
+  return `${host}/k/${id}${kind ? shortLinkSuffix[kind] : ""}`;
+}
+
+/** The number and the template of a short link's "{id}[letter]"; null when it is not one. */
+export function parseShortLink(ref: string): { id: number; kind: TemplateKind } | null {
+  const m = /^(\d{1,15})([a-z]?)$/.exec(ref);
+  if (!m) return null;
+  const kind = (Object.keys(shortLinkSuffix) as TemplateKind[]).find((k) => shortLinkSuffix[k] === m[2]);
+  return kind ? { id: Number(m[1]), kind } : null;
 }
 
 /**
@@ -208,6 +233,7 @@ export function templateValues(
     listing_id: id ?? "",
     hashtags: tags,
     link: publicCar && siteOrigin ? carLink(siteOrigin, car.slug, kind) : "",
+    short_link: publicCar && siteOrigin ? carShortLink(siteOrigin, car.id, kind) : "",
     phone: shared.phone,
     viber_link: shared.viberLink,
     office: shared.office,

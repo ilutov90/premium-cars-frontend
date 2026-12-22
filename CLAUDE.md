@@ -102,6 +102,13 @@ Run `npm run lint` and `npm run build` before finishing a change.
   picked for all, now or scheduled for a date and time in Bulgarian time, `src/lib/sofia-time.ts`, whatever the computer's zone: picked in quarter hours (`schedule-picker.tsx`: date, hour, minute 00/15/30/45), by default an hour after the dialog opens rounded up to the next quarter hour; the backend refuses a time less than a minute ahead) sends one `POST /api/admin/cars/{id}/publications` (Viber has three ways: "Линк + описание", the default: the car's link first (Viber shows the page's preview, no photos needed) and under it a short text from the `VIBER_SHORT` template ("Viber (линк + описание)" under "Шаблони", default "Крайна цена до България - {{price}} евро"), `linkOnly` + `link`; the link only, `linkOnly`; or photos + text); the panel
   follows each network's post (`/scheduled-posts`) until it is published or failed.
   The car page shows every known spec and hides empty ones.
+- Short links and the Instagram page: `{{short_link}}` in the post templates is "premiumcarsimport.bg/k/{id}" (no
+  scheme, a letter per template: none = Facebook / Instagram, `v` Viber, `m` mobile.bg; `carShortLink` /
+  `parseShortLink` in `post-template.ts`); `src/app/k/[ref]/route.ts` asks the backend
+  (`GET /api/public/cars/by-number/{id}`) and redirects (302) to the car's page with the template's UTM (`postUtm`), or
+  to `/cars` with it when the car is gone. Instagram makes no links in captions, so `/ig` (noindex) is the page for the
+  profile's link: the public cars posted to Instagram, the newest post first (`GET /api/public/instagram/cars`), pages
+  of 24, the cars' links with `utm_source=instagram&utm_campaign=bio`.
 - Facebook groups (backend `/api/admin/fb-groups`, `/cars/{id}/fb-group-shares`): Facebook has no API for groups, so sharing is by hand. The groups are kept under "Шаблони → Facebook групи" (`fb-groups-settings.tsx`); the car editor's `fb-groups-panel.tsx` ("Сподели в Facebook групи") shows the Facebook template's text (editable), and per active group "Копирай и отвори" copies it with the car link carrying its own UTM (`fbGroupLink` in `post-template.ts`: `utm_source=fb_group`, `utm_content` = the group id, never counted as a paid Facebook channel), opens the group and records the share; "Отбележи" / "Махни отметката" correct it. The panel renders nothing when the endpoint is missing.
 - mobile.bg: the car editor's `mobile-bg-panel.tsx` ("Качи в mobile.bg") shows mobile.bg's "Добави обява" form filled
   in from the car (`GET /api/admin/cars/{id}/mobile-bg`, everything editable, up to 17 photos, the `MOBILE_BG`

@@ -3,7 +3,8 @@ import type { CarSummary } from "@/lib/types";
 import { formatEur, formatKm, formatKwh, fuelShortLabels, originLabels, transmissionLabels } from "@/lib/format";
 import { CardPhotos } from "./card-photos";
 
-export function CarCard({ car }: { car: CarSummary }) {
+/** `query` ("?utm_source=…") is added to the car's link, e.g. by the Instagram page. */
+export function CarCard({ car, query = "" }: { car: CarSummary; query?: string }) {
   const facts = [
     car.year?.toString(),
     car.mileageKm != null ? formatKm(car.mileageKm) : null,
@@ -17,7 +18,7 @@ export function CarCard({ car }: { car: CarSummary }) {
 
   return (
     <Link
-      href={`/cars/${car.slug}`}
+      href={`/cars/${car.slug}${query}`}
       className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-card transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(18,19,22,0.45)]"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-line/50">
