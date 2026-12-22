@@ -1,6 +1,7 @@
-import { NextResponse, connection } from "next/server";
+import { connection } from "next/server";
 import type { NextRequest } from "next/server";
 import { parseShortLink, postUtm } from "@/lib/post-template";
+import { absoluteUrl } from "@/lib/seo";
 
 const API_URL = process.env.API_URL ?? "http://localhost:8080";
 
@@ -9,15 +10,24 @@ const API_URL = process.env.API_URL ?? "http://localhost:8080";
  * with the UTM parameters of the template it was written for, so the report still shows where the visitor came from.
  * A car that is no longer on the site, or a backend that does not answer, leads to the catalog with the same UTM.
  */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ ref: string }> }) {
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ ref: string }> }) {
   await connection();
   const parsed = parseShortLink((await params).ref.toLowerCase());
-  if (!parsed) return NextResponse.redirect(new URL("/cars", request.url), 302);
+  if (!parsed) return redirect("/cars");
   const u = postUtm[parsed.kind];
   const qs = new URLSearchParams({ utm_source: u.source, utm_medium: u.medium, utm_campaign: u.campaign });
   const slug = await carSlug(parsed.id);
   const path = slug ? `/cars/${encodeURIComponent(slug)}` : "/cars";
-  return NextResponse.redirect(new URL(`${path}?${qs}`, request.url), 302);
+  return redirect(`${path}?${qs}`);
+}
+
+/**
+ * A redirect to a path of this site, on the site's own address (SITE_URL): behind the reverse proxy `request.url`
+ * names the container (https://0.0.0.0:3000), and Next.js completes a relative Location with it too, which a browser
+ * cannot open.
+ */
+function redirect(path: string) {
+  return new Response(null, { status: 302, headers: { Location: absoluteUrl(path), "Cache-Control": "no-store" } });
 }
 
 async function carSlug(id: number): Promise<string | null> {
