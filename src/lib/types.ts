@@ -897,6 +897,37 @@ export interface AutoImportSourceView {
   pausedUntil: string | null;
   /** this server imports the site (backend app.auto-import.sources); false = another server (e.g. a laptop) does */
   runsHere: boolean;
+  /** cars that lack photos of their listing; null (or missing, an older backend) for a source that shows us all */
+  photos?: AutoImportPhotoGaps | null;
+}
+
+/** Cars imported with fewer photos than their listing (autowini shows visitors 5); the backend completes them. */
+export interface AutoImportPhotoGaps {
+  waiting: number;
+  /** of them, asked 3 times or more */
+  stuck: number;
+  /** completed in the last 7 days */
+  completed: number;
+  /** the backend's last sign-in to the source; null = none since its start */
+  signIn: {
+    at: string;
+    problem: "NOT_CONFIGURED" | "WRONG_PASSWORD" | "PASSWORD_CHANGE" | "TOO_MANY_ATTEMPTS" | "REFUSED" | "FAILED" | null;
+    retryAt: string | null;
+    browser: boolean;
+  } | null;
+}
+
+export interface AutoImportPhotoGap {
+  carId: number;
+  slug: string;
+  title: string;
+  status: CarStatus;
+  photos: number;
+  total: number | null;
+  attempts: number;
+  lastError: string | null;
+  notedAt: string;
+  lastTryAt: string | null;
 }
 
 export interface AutoImportBrandPass {
