@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { MissingPhotos } from "@/components/admin/missing-photos";
 import { useAdmin } from "@/components/admin/admin-context";
 import { Pager } from "@/components/admin/pager";
 import { PostedChips } from "@/components/admin/posted-chips";
@@ -525,6 +526,8 @@ function SourceCard({
           {formatDate(view.pausedUntil)} и тогава продължава сама. Обявите остават в опашката, не се броят за неуспешни.
         </p>
       )}
+
+      {view.photos && <MissingPhotos base={base} gaps={view.photos} />}
 
       <div className="mt-3 rounded-xl bg-paper p-3 text-sm ring-1 ring-line">
         <label className="flex items-center gap-2 font-semibold">
