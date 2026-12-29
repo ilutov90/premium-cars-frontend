@@ -70,8 +70,8 @@ Run `npm run lint` and `npm run build` before finishing a change.
   `/sitemaps/makes.xml` lists them. A catalog URL with only `make` (+ `model`) is noindex with its landing page as
   canonical. Not in the header menu (full): linked from the footer, the catalog ("Всички марки") and the car pages.
 - Blog (backend `blog`): `/blog` (cards, pages of 12 with `?page=N` 1-based; noindex until the first article) and
-  `/blog/{slug}` (cover, text, share, more articles), "Блог" in the menu and the footer, the last three articles on the
-  home page once there are any. The text is a small markup, never HTML: `src/lib/blog-markup.ts` parses it
+  `/blog/{slug}` (cover, text, share, more articles), "Блог" in the menu and the footer; not on the
+  home page (the owner's choice). The text is a small markup, never HTML: `src/lib/blog-markup.ts` parses it
   ("## ", "### ", "- ", "1. ", "> ", `**bold**`, `*italic*`, `[text](address)`, `![description](image:12)` on its own line;
   `safeHref` lets through only site paths, http(s), mailto, tel and #) and `blog-body.tsx` renders it on the site and in
   the admin preview. Written under `/admin/blog` (`blog-editor.tsx`: formatting buttons, photos reduced in the browser by
