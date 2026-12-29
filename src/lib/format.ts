@@ -208,6 +208,11 @@ export function formatDate(iso: string): string {
   return new Date(iso).toLocaleString("bg-BG", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Sofia" });
 }
 
+/** The day of a moment in Bulgaria: "29 декември 2026 г.". */
+export function formatDateOnly(iso: string): string {
+  return new Date(iso).toLocaleDateString("bg-BG", { dateStyle: "long", timeZone: "Europe/Sofia" });
+}
+
 function sofiaDay(iso: string): string {
   return new Date(iso).toLocaleDateString("bg-BG", { timeZone: "Europe/Sofia" });
 }

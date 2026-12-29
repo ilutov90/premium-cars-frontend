@@ -1,6 +1,9 @@
 // Server-side calls to the public API. Used from Server Components inside <Suspense>,
 // so every request gets fresh data (an admin change is visible on the next page load).
 import type {
+  BlogArticle,
+  BlogCard,
+  BlogSitemapEntry,
   CarDetail,
   CarSummary,
   FilterOptions,
@@ -139,6 +142,26 @@ export async function getDeliveredCars(limit = 12): Promise<PublicDeliveredCar[]
   } catch {
     return [];
   }
+}
+
+/** One page (0-based) of the published blog articles, newest first; throws when the backend cannot answer. */
+export function getBlogPage(page: number, size: number) {
+  return get<PageResponse<BlogCard>>(`/api/public/blog?page=${page}&size=${size}`);
+}
+
+/** A published article; null when there is none at the address (404). Other failures throw. */
+export async function getBlogArticle(slug: string): Promise<BlogArticle | null> {
+  try {
+    return await get<BlogArticle>(`/api/public/blog/${encodeURIComponent(slug)}`);
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return null;
+    throw e;
+  }
+}
+
+/** Every published article for the sitemap; throws when the backend cannot answer. */
+export function getSitemapBlog() {
+  return get<BlogSitemapEntry[]>("/api/public/sitemap/blog");
 }
 
 /** The makes (and their models) with public cars, the most cars first; throws when the backend cannot answer. */

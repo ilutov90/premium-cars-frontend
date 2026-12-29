@@ -1,6 +1,6 @@
 // Sitemap XML (sitemaps.org + Google image extension). Built by hand: the car sitemaps have more than 50 000 URLs in
 // total, so they are split into parts, listed by an index at /sitemap.xml.
-import { fetchSeoMakes, getSitemapCars } from "./api";
+import { fetchSeoMakes, getSitemapBlog, getSitemapCars } from "./api";
 import { seoMakePath, seoModelPath } from "./seo-pages";
 import { absoluteUrl, SITE_URL } from "./seo";
 
@@ -40,24 +40,35 @@ export function pagesSitemapXml(): string {
   return `${header}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
+type ImagePage = { slug: string; updatedAt: string; imageUrl: string | null };
+
+/** Pages with their last change and photo. */
+const imagePages = (folder: string, items: ImagePage[]) =>
+  items.map((c) => {
+    const lastmod = c.updatedAt && !Number.isNaN(Date.parse(c.updatedAt)) ? new Date(c.updatedAt).toISOString() : null;
+    return (
+      `<url><loc>${escapeXml(`${SITE_URL}/${folder}/${c.slug}`)}</loc>` +
+      (lastmod ? `<lastmod>${lastmod}</lastmod>` : "") +
+      (c.imageUrl ? `<image:image><image:loc>${escapeXml(absoluteUrl(c.imageUrl))}</image:loc></image:image>` : "") +
+      `</url>`
+    );
+  });
+
+const imageUrlset = (urls: string[]) =>
+  `${header}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" ` +
+  `xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join("\n")}\n</urlset>\n`;
+
 /** Part `index` (0-based) of the cars; throws when the backend cannot answer. */
 export async function carsSitemapXml(index: number): Promise<string> {
   const { items } = await getSitemapCars(index, CARS_PER_SITEMAP);
-  const urls = items
-    .map((c) => {
-      const lastmod = c.updatedAt && !Number.isNaN(Date.parse(c.updatedAt)) ? new Date(c.updatedAt).toISOString() : null;
-      return (
-        `<url><loc>${escapeXml(`${SITE_URL}/cars/${c.slug}`)}</loc>` +
-        (lastmod ? `<lastmod>${lastmod}</lastmod>` : "") +
-        (c.imageUrl ? `<image:image><image:loc>${escapeXml(absoluteUrl(c.imageUrl))}</image:loc></image:image>` : "") +
-        `</url>`
-      );
-    })
-    .join("\n");
-  return (
-    `${header}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" ` +
-    `xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls}\n</urlset>\n`
-  );
+  return imageUrlset(imagePages("cars", items));
+}
+
+/** /sitemaps/blog.xml: the blog and its articles; throws when the backend cannot answer. */
+export async function blogSitemapXml(): Promise<string> {
+  const articles = await getSitemapBlog();
+  const list = `<url><loc>${escapeXml(`${SITE_URL}/blog`)}</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>`;
+  return imageUrlset(articles.length ? [list, ...imagePages("blog", articles)] : []);
 }
 
 /** /sitemaps/makes.xml: /koli, every make's and every model's landing page; throws when the backend cannot answer. */
@@ -73,7 +84,7 @@ export async function makesSitemapXml(): Promise<string> {
   return `${header}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
 
-/** The index: the static pages' file always, the landing pages' file and the cars' parts when the backend answers (N = ceil(total / 5000)). */
+/** The index: the static pages' file always, the landing pages' file, the blog's (once it has articles) and the cars' parts when the backend answers (N = ceil(total / 5000)). */
 export async function sitemapIndexXml(): Promise<string> {
   const locs = [`${SITE_URL}/sitemaps/pages.xml`];
   try {
@@ -81,6 +92,11 @@ export async function sitemapIndexXml(): Promise<string> {
     locs.push(`${SITE_URL}/sitemaps/makes.xml`);
   } catch {
     // backend down or older: no landing pages to list
+  }
+  try {
+    if ((await getSitemapBlog()).length > 0) locs.push(`${SITE_URL}/sitemaps/blog.xml`);
+  } catch {
+    // backend down or older: no articles to list
   }
   try {
     const { total } = await getSitemapCars(0, 1);

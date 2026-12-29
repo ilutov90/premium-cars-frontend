@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { getContact, getDeliveredCars, getFilterOptions, getLogo, searchCars } from "@/lib/api";
+import { getBlogPage, getContact, getDeliveredCars, getFilterOptions, getLogo, searchCars } from "@/lib/api";
 import { homeJsonLd, jsonLdScript } from "@/lib/seo";
 import { contactDetails, phoneHref, viberChatHref, type Contact } from "@/lib/site";
 import { PhoneIcon, ViberIcon } from "@/components/icons";
 import { DeliveredCarCards } from "@/components/delivered-cars";
+import { BlogCards } from "@/components/blog-cards";
 import { CarCard } from "@/components/car-card";
 import { CardGridSkeleton, Notice } from "@/components/notice";
 import { ImportStepsCompact } from "@/components/import-steps";
@@ -109,6 +110,11 @@ export default function HomePage() {
         </p>
       </section>
 
+      {/* The blog: only once there are published articles */}
+      <Suspense fallback={null}>
+        <LatestArticles />
+      </Suspense>
+
       {/* Inquiry: the form itself is on /zapitvane ("#contact" kept for old links) */}
       <InquiryCta
         id="contact"
@@ -192,6 +198,22 @@ async function LatestCars() {
         <CarCard key={car.id} car={car} />
       ))}
     </div>
+  );
+}
+
+async function LatestArticles() {
+  const page = await getBlogPage(0, 3).catch(() => null);
+  if (!page || page.items.length === 0) return null;
+  return (
+    <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
+      <div className="mb-6 flex items-end justify-between gap-4">
+        <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Полезно от блога</h2>
+        <Link href="/blog" className="text-sm font-semibold text-accent hover:text-accent-dark">
+          Всички статии →
+        </Link>
+      </div>
+      <BlogCards items={page.items} heading="h3" />
+    </section>
   );
 }
 

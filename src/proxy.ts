@@ -17,6 +17,7 @@ const API_URL = process.env.API_URL ?? "http://localhost:8080";
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   if (path.startsWith("/koli/")) return landingPage(request, path.slice("/koli/".length));
+  if (path.startsWith("/blog/")) return blogArticle(request, path.slice("/blog/".length));
   const slug = path.slice("/cars/".length);
   if (!slug || slug.includes("/")) {
     return NextResponse.next();
@@ -49,6 +50,18 @@ async function landingPage(request: NextRequest, rest: string) {
   return NextResponse.next();
 }
 
+/** A blog article the same way: 404 for a draft, a deleted article or a mistyped address. */
+async function blogArticle(request: NextRequest, slug: string) {
+  if (!slug || slug.includes("/")) return NextResponse.next();
+  try {
+    const res = await ask(`/api/public/blog/${encodeURIComponent(decodeURIComponent(slug))}`);
+    if (res.status === 404) return notFound(request);
+  } catch {
+    // no answer (or an address that cannot be decoded): the page decides
+  }
+  return NextResponse.next();
+}
+
 function ask(path: string) {
   return fetch(`${API_URL}${path}`, {
     headers: { Accept: "application/json" },
@@ -63,5 +76,5 @@ function notFound(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/cars/:slug", "/koli/:make", "/koli/:make/:model"],
+  matcher: ["/cars/:slug", "/koli/:make", "/koli/:make/:model", "/blog/:slug"],
 };

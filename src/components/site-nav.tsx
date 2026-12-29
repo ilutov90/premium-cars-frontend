@@ -8,15 +8,16 @@ import { phoneHref, viberChatHref, type Contact } from "@/lib/site";
 import { PhoneIcon, ViberIcon } from "./icons";
 
 /** The site's pages, in the order of the menu. */
-/** The desktop row (from xl, 1280px) must stay on one line: keep labels short and padding tight. */
-const pages: { href: string; label: string; desktop?: boolean }[] = [
+/** The desktop row (from xl, 1280px) must stay on one line: keep labels short (`short` = its own one) and padding tight. */
+const pages: { href: string; label: string; short?: string; desktop?: boolean }[] = [
   { href: "/", label: "Начало" },
-  { href: "/cars", label: "Каталог автомобили", desktop: true },
+  { href: "/cars", label: "Каталог автомобили", short: "Каталог", desktop: true },
   { href: "/koli-ot-koreya", label: "Коли от Корея", desktop: true },
   { href: "/elektromobili-ot-kitay", label: "Коли от Китай", desktop: true },
   { href: "/koli-ot-kanada-i-amerika", label: "Коли от Канада", desktop: true },
   { href: "/delivered", label: "Доставени коли", desktop: true },
   { href: "/kak-raboti-vnosat", label: "Как работи вносът", desktop: true },
+  { href: "/blog", label: "Блог", desktop: true },
   { href: "/about", label: "За нас", desktop: true },
   { href: "/zapitvane", label: "Запитване" },
 ];
@@ -177,9 +178,9 @@ function DesktopLinks({ active, canada }: { active: string | null; canada: boole
             key={p.href}
             href={p.href}
             aria-current={p.href === active ? "page" : undefined}
-            className={`rounded-full px-2 py-2 whitespace-nowrap ${p.href === active ? "bg-ink/5 text-accent" : "hover:bg-ink/5"}`}
+            className={`rounded-full px-1.5 py-2 whitespace-nowrap 2xl:px-2 ${p.href === active ? "bg-ink/5 text-accent" : "hover:bg-ink/5"}`}
           >
-            {p.label}
+            {p.short ?? p.label}
           </Link>
         ))}
     </>
