@@ -58,6 +58,11 @@ export function SiteFooter() {
               <CanadaLink />
             </Suspense>
             <li>
+              <Link href="/blog" className="hover:text-paper">
+                Блог
+              </Link>
+            </li>
+            <li>
               <Link href="/about" className="hover:text-paper">
                 За нас
               </Link>

@@ -53,7 +53,7 @@ Run `npm run lint` and `npm run build` before finishing a change.
 - The car type is nested like the API: `car.specs.*` (title, make, EV fields …) and, for admin, `car.pricing.*`.
 - A car whose listing is gone has no status: the automatic import deletes it at once (reserved, sold and archived
   ones stay) and its run report lists the deleted cars with their posts, to take them down.
-- A car page that is not on the site answers a real 404: `src/proxy.ts` (Next.js 16's proxy, matcher `/cars/:slug`, also `/koli/:make[/:model]`)
+- A car page that is not on the site answers a real 404: `src/proxy.ts` (Next.js 16's proxy, matcher `/cars/:slug`, also `/koli/:make[/:model]` and `/blog/:slug`)
   asks the backend (`/api/public/cars/{slug}/exists`) before the page renders and rewrites to the not-found page with
   status 404. The page streams, so `notFound()` inside it alone gives 200 + noindex, which Google reports. No answer
   or an older backend lets the page through.
@@ -69,6 +69,15 @@ Run `npm run lint` and `npm run build` before finishing a change.
   breadcrumb point at these pages). `src/proxy.ts` answers a real 404 for a page the backend answers 404 for;
   `/sitemaps/makes.xml` lists them. A catalog URL with only `make` (+ `model`) is noindex with its landing page as
   canonical. Not in the header menu (full): linked from the footer, the catalog ("Всички марки") and the car pages.
+- Blog (backend `blog`): `/blog` (cards, pages of 12 with `?page=N` 1-based; noindex until the first article) and
+  `/blog/{slug}` (cover, text, share, more articles), "Блог" in the menu and the footer, the last three articles on the
+  home page once there are any. The text is a small markup, never HTML: `src/lib/blog-markup.ts` parses it
+  ("## ", "### ", "- ", "1. ", "> ", `**bold**`, `*italic*`, `[text](address)`, `![description](image:12)` on its own line;
+  `safeHref` lets through only site paths, http(s), mailto, tel and #) and `blog-body.tsx` renders it on the site and in
+  the admin preview. Written under `/admin/blog` (`blog-editor.tsx`: formatting buttons, photos reduced in the browser by
+  `shrinkPhoto`, draft / publish, optional texts for Google; a photo added to a new article saves it as a draft first).
+  SEO: `BlogPosting` + `BreadcrumbList` JSON-LD, the cover as og:image, `/sitemaps/blog.xml` (in the index once there are
+  articles), a real 404 from `src/proxy.ts`.
 - The car page shows "Обява № {id}" under the title and the Viber draft / inquiry text carries it; the admin list
   finds a car by that number or by its pasted site link.
   Under it, a logged-in admin sees the source listing and "Редактирай" (`admin-car-bar.tsx`): fetched in the browser

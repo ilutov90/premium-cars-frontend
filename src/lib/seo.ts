@@ -2,7 +2,7 @@
 import { fuelLabels, transmissionLabels } from "./format";
 import { seoPathOf } from "./seo-pages";
 import { company, phoneHref, site, type Contact } from "./site";
-import type { CarDetail } from "./types";
+import type { BlogArticle, CarDetail } from "./types";
 
 /** The public address of the site (build time in Docker: https://premiumcarsimport.bg). */
 export const SITE_URL = (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
@@ -71,6 +71,26 @@ export function homeJsonLd(contact: Contact, logoUrl: string | null): Record<str
     },
     { "@context": "https://schema.org", "@type": "WebSite", name: site.brandName, url: SITE_URL },
   ];
+}
+
+/** schema.org BlogPosting of an article; the business is its author and publisher. */
+export function blogPostingJsonLd(a: BlogArticle): Record<string, unknown> {
+  const url = absoluteUrl(`/blog/${a.slug}`);
+  const business = { "@type": "Organization", name: site.brandName, legalName: company.name, url: SITE_URL };
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: a.title,
+    description: a.seoDescription,
+    url,
+    mainEntityOfPage: url,
+    image: a.coverUrl ? [absoluteUrl(a.coverUrl)] : undefined,
+    datePublished: a.publishedAt,
+    dateModified: a.updatedAt,
+    inLanguage: "bg",
+    author: business,
+    publisher: business,
+  };
 }
 
 /** Car page breadcrumbs: Начало -> Марки автомобили -> make -> model (their landing pages) -> the car. */

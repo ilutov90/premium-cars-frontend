@@ -527,6 +527,68 @@ export interface DeliveredCarRequest {
   published: boolean;
 }
 
+/** A photo inside a blog article; its text names it "image:{id}" (backend BlogImage). */
+export interface BlogImage {
+  id: number;
+  url: string;
+}
+
+/** Backend BlogCard. */
+export interface BlogCard {
+  slug: string;
+  title: string;
+  excerpt: string;
+  coverUrl: string | null;
+  readingMinutes: number;
+  publishedAt: string;
+}
+
+/** A published article (backend BlogArticle); the texts for search engines are always filled in. */
+export interface BlogArticle extends BlogCard {
+  body: string;
+  images: BlogImage[];
+  seoTitle: string;
+  seoDescription: string;
+  updatedAt: string;
+}
+
+export interface BlogSitemapEntry {
+  slug: string;
+  updatedAt: string;
+  imageUrl: string | null;
+}
+
+/** Backend AdminBlogRow. */
+export interface AdminBlogRow {
+  id: number;
+  slug: string;
+  title: string;
+  coverUrl: string | null;
+  published: boolean;
+  publishedAt: string | null;
+  updatedAt: string;
+}
+
+/** Backend AdminBlogPost: a null text is an automatic one. */
+export interface AdminBlogPost extends AdminBlogRow {
+  excerpt: string | null;
+  body: string;
+  images: BlogImage[];
+  seoTitle: string | null;
+  seoDescription: string | null;
+  createdAt: string;
+}
+
+/** Backend BlogPostRequest. */
+export interface BlogPostRequest {
+  title: string;
+  excerpt: string;
+  body: string;
+  seoTitle: string;
+  seoDescription: string;
+  published: boolean;
+}
+
 export type SocialNetwork = "FACEBOOK" | "INSTAGRAM" | "VIBER";
 
 /** A car published to Facebook/Instagram/Viber from the admin panel (backend SocialPost). */

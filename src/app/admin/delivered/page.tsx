@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-context";
 import { CarImage } from "@/components/car-image";
 import { formatDay } from "@/lib/format";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import type { AdminCarSummary, AdminDeliveredCar, DeliveredCarRequest, PageResponse } from "@/lib/types";
 
 const empty: DeliveredCarRequest = {
@@ -28,20 +29,6 @@ const toForm = (d: AdminDeliveredCar): DeliveredCarRequest => ({
   consent: d.consent,
   published: d.published,
 });
-
-/** Shrinks a phone photo to at most 1600 px (JPEG) before the upload: smaller, faster, no EXIF location. */
-async function shrink(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Снимката не може да се обработи"))), "image/jpeg", 0.85),
-  );
-}
 
 /** "Доставени коли": handed-over cars with the customer's words and a photo, shown on the site once published. */
 export default function AdminDeliveredPage() {
@@ -204,7 +191,7 @@ function Editor({
   }
 
   function uploadPhoto(id: number, file: File) {
-    return shrink(file).then((body) =>
+    return shrinkPhoto(file).then((body) =>
       adminFetch<AdminDeliveredCar>(`/api/admin/delivered-cars/${id}/photo`, {
         method: "PUT",
         body,

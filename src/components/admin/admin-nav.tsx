@@ -19,6 +19,7 @@ const links: [string, string][] = [
   ["/admin/reports", "Отчет"],
   ["/admin/removed", "Изчезнали обяви"],
   ["/admin/seo", "SEO страници"],
+  ["/admin/blog", "Блог"],
   ["/admin/delivered", "Доставени"],
   ["/admin/users", "Потребители"],
   ["/admin/account", "Профил"],
