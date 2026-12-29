@@ -84,3 +84,17 @@ export function parseBlocks(body: string): Block[] {
 /** The ids of the photos the text shows. */
 export const usedImageIds = (body: string): number[] =>
   parseBlocks(body).flatMap((b) => (b.type === "image" ? [b.id] : []));
+
+const imageLines = (id: number) => new RegExp(`^([ \\t]*!\\[)([^\\]\\n]*)(\\]\\(image:${id}\\))`, "gm");
+
+/** What the text says under a photo, as typed; "" when it says nothing or does not show the photo. */
+export const imageAlt = (body: string, id: number): string => imageLines(id).exec(body)?.[2] ?? "";
+
+/** The text with another description under the photo, wherever the photo is shown. */
+export function withImageAlt(body: string, id: number, alt: string): string {
+  const clean = cleanAlt(alt);
+  return body.replace(imageLines(id), (_, start: string, __, end: string) => start + clean + end);
+}
+
+/** A description without the characters that would break its line of markup. */
+export const cleanAlt = (alt: string): string => alt.replace(/[[\]\n]/g, " ");

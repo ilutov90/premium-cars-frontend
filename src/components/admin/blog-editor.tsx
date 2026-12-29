@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-context";
+import { PhotoEditor } from "@/components/admin/photo-editor";
 import { BlogBody } from "@/components/blog-body";
-import { safeHref, usedImageIds } from "@/lib/blog-markup";
+import { cleanAlt, imageAlt, safeHref, usedImageIds, withImageAlt } from "@/lib/blog-markup";
 import { shrinkPhoto } from "@/lib/shrink-photo";
 import type { AdminBlogPost, BlogImage, BlogPostRequest } from "@/lib/types";
 
@@ -41,6 +42,8 @@ export function BlogEditor({ postId }: { postId: number | null }) {
   const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  /** the photo open in the photo editor */
+  const [editing, setEditing] = useState<"cover" | BlogImage | null>(null);
   const area = useRef<HTMLTextAreaElement>(null);
   const caret = useRef<[number, number] | null>(null);
 
@@ -108,11 +111,10 @@ export function BlogEditor({ postId }: { postId: number | null }) {
       return done;
     });
 
-  function upload<T>(path: string, method: string, file: File) {
-    return shrinkPhoto(file).then((body) =>
-      adminFetch<T>(path, { method, body, headers: { "Content-Type": "image/jpeg" } }),
-    );
-  }
+  const send = <T,>(path: string, method: string, body: Blob) =>
+    adminFetch<T>(path, { method, body, headers: { "Content-Type": "image/jpeg" } });
+
+  const upload = async <T,>(path: string, method: string, file: File) => send<T>(path, method, await shrinkPhoto(file));
 
   const setCover = (file: File) =>
     run(async () => {
@@ -136,6 +138,24 @@ export function BlogEditor({ postId }: { postId: number | null }) {
       insertImage(image.id);
       return "Снимката е добавена в текста. Запазете статията.";
     });
+
+  /** Another file for the same photo: it stays where it is in the text, so there is nothing to save. */
+  const replaceImage = (image: BlogImage, file: File) =>
+    run(async () => {
+      showImage(await upload<BlogImage>(`/api/admin/blog/${post!.id}/images/${image.id}`, "PUT", file));
+      return "Снимката е сменена ✓";
+    });
+
+  const showImage = (image: BlogImage) =>
+    setPost((p) => p && { ...p, images: p.images.map((i) => (i.id === image.id ? image : i)) });
+
+  /** The photo editor's result; a failure is shown there, so the crop is not lost. */
+  async function saveEdited(photo: Blob) {
+    if (editing === "cover") setPost(await send<AdminBlogPost>(`/api/admin/blog/${post!.id}/cover`, "PUT", photo));
+    else showImage(await send<BlogImage>(`/api/admin/blog/${post!.id}/images/${editing!.id}`, "PUT", photo));
+    setEditing(null);
+    setMessage({ ok: true, text: "Снимката е редактирана ✓" });
+  }
 
   async function removeImage(image: BlogImage) {
     if (!window.confirm("Да изтрия ли снимката? Ако е в текста, ще изчезне и оттам.")) return;
@@ -205,9 +225,9 @@ export function BlogEditor({ postId }: { postId: number | null }) {
   }
 
   function insertImage(id: number) {
-    const alt = (window.prompt("Какво има на снимката? Показва се под нея и помага за Google. Може и празно.") ?? "")
-      .replace(/[[\]\n]/g, " ")
-      .trim();
+    const alt = cleanAlt(
+      window.prompt("Какво има на снимката? Показва се под нея и помага за Google. Може и празно.") ?? "",
+    ).trim();
     const at = area.current?.selectionEnd ?? null;
     setForm((f) => {
       const end = at ?? f.body.length;
@@ -319,12 +339,24 @@ export function BlogEditor({ postId }: { postId: number | null }) {
               <p className="label">Снимки в статията</p>
               <ul className="flex flex-wrap gap-3">
                 {images.map((i) => (
-                  <li key={i.id} className="w-32 text-xs">
-                    <img src={i.url} alt="" className="h-20 w-32 rounded-lg bg-paper object-cover" />
-                    <div className="mt-1 flex justify-between">
-                      {used.has(i.id) ? (
-                        <span className="text-ok">в текста</span>
-                      ) : (
+                  <li key={i.id} className="w-52 rounded-xl border border-line bg-card p-2 text-xs">
+                    <img src={i.url} alt="" className="h-28 w-full rounded-lg bg-paper object-cover" />
+                    {used.has(i.id) && (
+                      <input
+                        className="field mt-2 px-2! py-1.5! text-xs!"
+                        aria-label="Надпис под снимката"
+                        placeholder="Надпис под снимката"
+                        maxLength={300}
+                        disabled={busy}
+                        value={imageAlt(form.body, i.id)}
+                        onChange={(e) => {
+                          const alt = e.target.value;
+                          setForm((f) => ({ ...f, body: withImageAlt(f.body, i.id, alt) }));
+                        }}
+                      />
+                    )}
+                    <div className="mt-2 flex flex-wrap justify-between gap-x-2 gap-y-1">
+                      {!used.has(i.id) && (
                         <button
                           type="button"
                           className="font-semibold text-accent hover:underline disabled:opacity-40"
@@ -334,6 +366,21 @@ export function BlogEditor({ postId }: { postId: number | null }) {
                           Вмъкни
                         </button>
                       )}
+                      <PhotoButton
+                        className="cursor-pointer font-semibold text-accent hover:underline"
+                        disabled={busy}
+                        onPick={(file) => replaceImage(i, file)}
+                      >
+                        Смени
+                      </PhotoButton>
+                      <button
+                        type="button"
+                        className="font-semibold text-accent hover:underline disabled:opacity-40"
+                        disabled={busy}
+                        onClick={() => setEditing(i)}
+                      >
+                        Редактирай
+                      </button>
                       <button
                         type="button"
                         className="font-semibold text-muted hover:text-ink"
@@ -363,14 +410,24 @@ export function BlogEditor({ postId }: { postId: number | null }) {
                 {post?.coverUrl ? "Смени" : "Качи снимка"}
               </PhotoButton>
               {post?.coverUrl && (
-                <button
-                  type="button"
-                  className="text-sm font-semibold text-muted hover:text-ink"
-                  disabled={busy}
-                  onClick={removeCover}
-                >
-                  Махни
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className="btn-ghost px-4! py-1.5! text-sm!"
+                    disabled={busy}
+                    onClick={() => setEditing("cover")}
+                  >
+                    Редактирай
+                  </button>
+                  <button
+                    type="button"
+                    className="text-sm font-semibold text-muted hover:text-ink"
+                    disabled={busy}
+                    onClick={removeCover}
+                  >
+                    Махни
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -463,6 +520,15 @@ export function BlogEditor({ postId }: { postId: number | null }) {
           </button>
         )}
       </div>
+
+      {post && editing && (
+        <PhotoEditor
+          src={`/api/admin/blog/${post.id}/${editing === "cover" ? "cover" : `images/${editing.id}`}/file`}
+          aspect={editing === "cover" ? 16 / 9 : null}
+          onSave={saveEdited}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
   );
 }

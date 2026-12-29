@@ -75,7 +75,7 @@ Run `npm run lint` and `npm run build` before finishing a change.
   ("## ", "### ", "- ", "1. ", "> ", `**bold**`, `*italic*`, `[text](address)`, `![description](image:12)` on its own line;
   `safeHref` lets through only site paths, http(s), mailto, tel and #) and `blog-body.tsx` renders it on the site and in
   the admin preview. Written under `/admin/blog` (`blog-editor.tsx`: formatting buttons, photos reduced in the browser by
-  `shrinkPhoto`, draft / publish, optional texts for Google; a photo added to a new article saves it as a draft first).
+  `shrinkPhoto`, draft / publish, optional texts for Google; a photo added to a new article saves it as a draft first; a photo in the text is replaced in place ("Смени", same id, live at once), its caption is edited under its thumbnail (`withImageAlt`, saved with the article) and `photo-editor.tsx` crops / rotates it or the cover (16:9) in the browser from `/api/admin/blog/{id}/…/file`).
   SEO: `BlogPosting` + `BreadcrumbList` JSON-LD, the cover as og:image, `/sitemaps/blog.xml` (in the index once there are
   articles), a real 404 from `src/proxy.ts`.
 - The car page shows "Обява № {id}" under the title and the Viber draft / inquiry text carries it; the admin list
